@@ -62,8 +62,26 @@ th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertic
 .card2 h3{font-size:17px}.card2 p{margin:6px 0 0;font-size:14px}.card2 .t{font-size:13px;color:var(--mute)}
 .warn{border-left:4px solid #e8b400;background:color-mix(in srgb,#e8b400 10%,transparent);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:15px}
 footer{color:var(--mute);font-size:14px}
+.gal .galhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:6px}
+.gal .galbtn{display:flex;gap:8px;flex:none}
+.gal .galbtn button,#lb button{width:44px;height:44px;padding:0;font-size:24px;line-height:1;border-radius:50%;background:var(--zone);color:var(--ink);border:1px solid var(--line)}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 8px;scrollbar-width:thin}
+.track:focus-visible{outline:2px solid var(--cob);outline-offset:4px;border-radius:12px}
+.slide{flex:0 0 min(70%,860px);scroll-snap-align:start;margin:0}
+.slide .zoom{display:block;padding:0;border:0;background:none;width:100%;cursor:zoom-in;min-height:0;border-radius:12px}
+.slide img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--zone)}
+.slide figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:70ch}
+.slide figcaption b{color:var(--ink);font-family:"Space Grotesk",Inter,sans-serif;font-size:16px;display:block}
+.yz{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,#e8b400 22%,transparent);color:light-dark(#7a4f00,#ffd07a)}
+#lb{position:fixed;inset:0;background:rgba(5,8,15,.94);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:56px 12px 16px}
+#lb.acik{display:flex}
+#lb img{max-width:100%;max-height:78vh;border-radius:10px}
+#lb p{color:#dfe6ff;font-size:14px;margin:10px 0 0;text-align:center;max-width:70ch}
+#lb .lx{position:absolute;top:10px;right:12px}#lb .lp{position:absolute;left:10px;top:50%}#lb .ln{position:absolute;right:10px;top:50%}
+#lb button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+
 @media(max-width:900px){.strip .in{grid-template-columns:1fr}#leg{display:none}#legbtn{display:inline-block}#leg.acik{display:grid;left:8px;right:8px;top:8px;width:auto;max-height:55%;overflow:auto;z-index:2}}
-@media(max-width:600px){.strip{padding:20px 16px}.strip h1{font-size:26px}.strip p{font-size:14px}.kv{gap:8px}.kv b{font-size:15px}.kv span{font-size:12px}.stage{height:min(100svh,760px)}.kv{display:none}.strip p{font-size:13.5px;margin-top:8px}#ctl{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px;gap:6px}#ctl .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#ctl .row::-webkit-scrollbar{display:none}#ctl button{flex:none;min-height:40px;padding:6px 10px}#ctl label{font-size:12px}#ctl input[type=range]{height:26px}#card{display:none;left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:44%;overflow:auto;padding-right:52px}#card.acik{display:block}#card.acik~#cardx{display:block}.tag{width:22px;height:22px;font-size:11px}.band{padding:28px 16px}h2{font-size:23px}.lead{font-size:15px}.fig-hint{display:block}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 auto}.card2{padding:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+@media(max-width:600px){.slide{flex-basis:88%}.gal .galbtn{display:none}.strip{padding:20px 16px}.strip h1{font-size:26px}.strip p{font-size:14px}.kv{gap:8px}.kv b{font-size:15px}.kv span{font-size:12px}.stage{height:min(100svh,760px)}.kv{display:none}.strip p{font-size:13.5px;margin-top:8px}#ctl{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px;gap:6px}#ctl .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#ctl .row::-webkit-scrollbar{display:none}#ctl button{flex:none;min-height:40px;padding:6px 10px}#ctl label{font-size:12px}#ctl input[type=range]{height:26px}#card{display:none;left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:44%;overflow:auto;padding-right:52px}#card.acik{display:block}#card.acik~#cardx{display:block}.tag{width:22px;height:22px;font-size:11px}.band{padding:28px 16px}h2{font-size:23px}.lead{font-size:15px}.fig-hint{display:block}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 auto}.card2{padding:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="strip"><div class="in">
@@ -73,6 +91,13 @@ footer{color:var(--mute);font-size:14px}
   </div>
   <div class="kv"><div><b>ESP-NOW</b><span>araçlar ve ışık arası</span></div><div><b>CAN 500k</b><span>araç içi</span></div><div><b>I2C · PWM · ADC</b><span>sensör ve sürücüler</span></div></div>
 </div></header>
+
+<section class="band gal" id="galeri" aria-label="Konsept görseller"><div class="in">
+  <div class="galhead"><h2>Maket böyle görünecek</h2><div class="galbtn"><button id="gprev" aria-label="Önceki görsel">‹</button><button id="gnext" aria-label="Sonraki görsel">›</button></div></div>
+  <p class="lead"><span class="yz">Konsept görsel · yapay zekâ ile üretildi</span> Genel görünümü gösterir; kart şekilleri, motor sürücü ve kablolar birebir doğru değildir. Gerçek parçalar ve pinler aşağıdaki 3B model ve bağlantı şemasındadır.</p>
+  <div class="track" id="gtrack" tabindex="0" aria-label="Görseller, yana kaydır"></div>
+</div></section>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Büyük görsel"><button class="lx" aria-label="Kapat">×</button><button class="lp" aria-label="Önceki">‹</button><img alt=""><p></p><button class="ln" aria-label="Sonraki">›</button></div>
 
 <section class="stage" id="sahne" aria-label="Maketin 3B modeli">
   <canvas id="gl"></canvas><div id="tags"></div>
@@ -172,6 +197,20 @@ function sch(){const m=MSEL,rows={},mrows=[];Object.keys(BOX).forEach(k=>rows[k]
  s+="</svg>";$("sch").innerHTML=s}
 $("mtab").onclick=e=>{const b=e.target.closest("button");if(!b)return;MSEL=b.dataset.m;$("mtab").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));sch();netTable()};
 sch();netTable();
+
+const GAL=[["konsept_1_masada_konvoy","Masada konvoy","Baskılı pist üzerinde lider ve takipçi tır, dur çizgisinde akıllı trafik ışığı; arkada simülasyonun açık olduğu dizüstü."],
+ ["konsept_2_patlatilmis_gorunum","Patlatılmış görünüm","Gövde ve kabin yukarıda; ortada kontrol kartı, ESP32, CAN modülleri, sürücü ve sensörler; altta akrilik şase, motorlar, batarya, servo ve çizgi sensörü."],
+ ["konsept_3_dorse_ici_elektronik","Dorsenin içi","Tavanı açılmış dorsede kartlar, bükümlü CAN kablosu, batarya ve jumper kablolar."],
+ ["konsept_4_akilli_isik_ve_konvoy","Akıllı ışık ve yayın","Yol hizasından: tabanında ESP32 olan trafik ışığı ve yaklaşan konvoy; halkalar ESP-NOW yayınını temsil eder."]];
+$("gtrack").innerHTML=GAL.map((g,i)=>`<figure class="slide"><button class="zoom" data-i="${i}" aria-label="${esc(g[1])} görselini büyüt"><img src="img/${g[0]}_1400.webp" srcset="img/${g[0]}_800.webp 800w, img/${g[0]}_1400.webp 1400w" sizes="(max-width:600px) 88vw, 70vw" width="1400" height="933" alt="${esc(g[1]+': '+g[2])}" ${i?'loading="lazy"':''} decoding="async"></button><figcaption><b>${esc(g[1])}</b>${esc(g[2])}</figcaption></figure>`).join("");
+const gt=$("gtrack"),gstep=d=>{const s=gt.querySelector(".slide");gt.scrollBy({left:d*(s?s.getBoundingClientRect().width+14:300),behavior:"smooth"})};
+$("gprev").onclick=()=>gstep(-1);$("gnext").onclick=()=>gstep(1);
+gt.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();gstep(1)}if(e.key==="ArrowLeft"){e.preventDefault();gstep(-1)}});
+const lb=$("lb");let li=0;const lbShow=i=>{li=(i+GAL.length)%GAL.length;const g=GAL[li];lb.querySelector("img").src=`img/${g[0]}_1400.webp`;lb.querySelector("img").alt=g[1];lb.querySelector("p").textContent=g[1]+" · "+g[2]+" (konsept görsel, yapay zekâ ile üretildi)";lb.classList.add("acik");lb.querySelector(".lx").focus()};
+gt.onclick=e=>{const b=e.target.closest(".zoom");if(b)lbShow(+b.dataset.i)};
+lb.querySelector(".lx").onclick=()=>lb.classList.remove("acik");lb.querySelector(".lp").onclick=()=>lbShow(li-1);lb.querySelector(".ln").onclick=()=>lbShow(li+1);
+lb.addEventListener("click",e=>{if(e.target===lb)lb.classList.remove("acik")});
+document.addEventListener("keydown",e=>{if(!lb.classList.contains("acik"))return;if(e.key==="Escape")lb.classList.remove("acik");if(e.key==="ArrowRight")lbShow(li+1);if(e.key==="ArrowLeft")lbShow(li-1)});
 /* ---------- 3D ---------- */
 if(!window.THREE){$("card").innerHTML="<b>3B görünüm yüklenemedi</b><p>Aşağıdaki şema ve tablolar aynı bilgiyi verir.</p>";return}
 const cv=$("gl"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});const PHONE=matchMedia("(max-width:600px), (pointer:coarse)").matches;R.setPixelRatio(Math.min(devicePixelRatio,PHONE?1.5:2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
