@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1240e0">
+<meta name="description" content="1:20 ölçekli V2X konvoy maketi: patlatılmış devre, pin pin bağlantılar, ESP-NOW ve CAN.">
+<meta property="og:title" content="Konvoy maketi: patlatılmış devre ve bağlantılar">
+<meta property="og:description" content="İki araç, akıllı trafik ışığı, STM32 + ESP32, ESP-NOW ve araç içi CAN.">
+<title>Konvoy Maketi 3B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, for a thesis advisor: the build proposal for a 1:20 scale convoy with real wiring
+   IDEA a model-kit instruction sheet: assembled model, exploded parts, every wire traced pin to pin
+   PICTURE lab floor, printed road mat, two vehicles, a smart light; exploding a vehicle shows boards with live wires coloured by protocol
+   COLOUR and TYPE: cobalt #1240e0 strip, white, black, pale #eef2ff zones; wire colours encode protocols; Space Grotesk + Inter
+   LAYOUT strip; full-width 3D stage with controls, protocol filter and part card; wiring diagram; pin table; protocols; technologies; parts; plan */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9edf8);--mute:light-dark(#4a5263,#9aa4bb);--line:light-dark(#d7dceb,#262c40);--zone:light-dark(#eef2ff,#121831);--cob:light-dark(#1240e0,#7593ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff;padding:clamp(22px,3vw,34px) max(5vw,16px)}
+.strip .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:end}
+.strip h1{font-size:clamp(28px,4vw,46px)}.strip p{margin:10px 0 0;color:#dfe6ff;max-width:68ch}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kv div{border-top:1px solid #ffffff55;padding-top:6px}
+.kv b{display:block;font:600 20px/1.15 "Space Grotesk",sans-serif;white-space:nowrap}.kv span{font-size:13px;color:#dfe6ff}
+.stage{position:relative;height:clamp(500px,66vw,760px);background:#cfd3d8;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#legbtn,#cardx{display:none}
+#cardx{position:absolute;right:16px;top:14px;width:36px;height:36px;padding:0;font-size:20px;line-height:1;border-radius:50%;z-index:3}
+.fig-hint{display:none;font-size:13px;color:var(--mute);margin:0 0 6px}
+.panel{position:absolute;background:rgba(11,15,23,.9);color:#e8eefc;border-radius:12px;padding:10px 12px;font-size:14px}
+#ctl{left:12px;top:12px;width:min(340px,calc(100% - 24px));display:grid;gap:8px}
+#ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#b9c5e4}
+#ctl input[type=range]{width:100%;accent-color:#7593ff;height:30px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 13px Inter,sans-serif;color:#e8eefc;background:#18203a;border:1px solid #2e3a5c;border-radius:8px;padding:7px 10px;min-height:36px;cursor:pointer}
+button:hover{border-color:#7593ff}button:focus-visible,input:focus-visible{outline:2px solid #7593ff;outline-offset:2px}
+button[aria-pressed=true]{background:#1240e0;border-color:#1240e0;color:#fff}
+#leg{right:12px;top:12px;width:min(250px,calc(100% - 24px));display:grid;gap:4px}
+#leg button{display:flex;align-items:center;gap:8px;text-align:left;min-height:30px;padding:4px 8px;background:transparent;border-color:transparent}
+#leg button[aria-pressed=false]{opacity:.4}
+#leg i{width:22px;height:5px;border-radius:3px;flex:none}
+#card{left:12px;bottom:12px;width:min(460px,calc(100% - 24px))}
+#card b{font:600 16px "Space Grotesk",sans-serif;display:block}#card p{margin:4px 0 0;color:#c7d2ee}
+#card .spec{margin-top:6px;font-size:13px;color:#9fb0d6}#card ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:#c7d2ee;max-height:150px;overflow:auto}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#1240e0;color:#fff;font:700 12px Inter,sans-serif;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 3px #0006;pointer-events:auto;cursor:pointer;padding:0;min-height:0}
+.tag[aria-pressed=true]{background:#e5322d}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}.lead{color:var(--mute);max-width:82ch;margin:0 0 16px}
+.zone{background:var(--zone)}.scroll{overflow-x:auto}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{background:var(--bg);color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed=true]{background:#1240e0;color:#fff}
+.fig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:900px;height:auto}
+.fig svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card2{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.card2 h3{font-size:17px}.card2 p{margin:6px 0 0;font-size:14px}.card2 .t{font-size:13px;color:var(--mute)}
+.warn{border-left:4px solid #e8b400;background:color-mix(in srgb,#e8b400 10%,transparent);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:15px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.strip .in{grid-template-columns:1fr}#leg{display:none}#legbtn{display:inline-block}#leg.acik{display:grid;left:8px;right:8px;top:8px;width:auto;max-height:55%;overflow:auto;z-index:2}}
+@media(max-width:600px){.strip{padding:20px 16px}.strip h1{font-size:26px}.strip p{font-size:14px}.kv{gap:8px}.kv b{font-size:15px}.kv span{font-size:12px}.stage{height:min(100svh,760px)}.kv{display:none}.strip p{font-size:13.5px;margin-top:8px}#ctl{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px;gap:6px}#ctl .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#ctl .row::-webkit-scrollbar{display:none}#ctl button{flex:none;min-height:40px;padding:6px 10px}#ctl label{font-size:12px}#ctl input[type=range]{height:26px}#card{display:none;left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:44%;overflow:auto;padding-right:52px}#card.acik{display:block}#card.acik~#cardx{display:block}.tag{width:22px;height:22px;font-size:11px}.band{padding:28px 16px}h2{font-size:23px}.lead{font-size:15px}.fig-hint{display:block}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 auto}.card2{padding:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="strip"><div class="in">
+  <div>
+    <h1>Konvoy maketi: patlatılmış devre, gerçek pin bağlantıları ve haberleşme protokolleri</h1>
+    <p>1:20 ölçekli lider (NUCLEO-G474RE) ve takipçi (STM32F407 Discovery) araç, akıllı trafik ışığı. Aracı patlattığında kablolar pinden pine çizilir; renkler protokolü gösterir. Kart pinleri ST kılavuzlarından; parça görünümleri gerçeğe yakın 3B temsildir, birebir CAD değildir.</p>
+  </div>
+  <div class="kv"><div><b>ESP-NOW</b><span>araçlar ve ışık arası</span></div><div><b>CAN 500k</b><span>araç içi</span></div><div><b>I2C · PWM · ADC</b><span>sensör ve sürücüler</span></div></div>
+</div></header>
+
+<section class="stage" id="sahne" aria-label="Maketin 3B modeli">
+  <canvas id="gl"></canvas><div id="tags"></div>
+  <div class="panel" id="ctl">
+    <label for="ex"><span>Patlatma</span><output id="exv">%60</output></label>
+    <input type="range" id="ex" min="0" max="100" value="60">
+    <div class="row" id="focus"></div>
+    <div class="row"><button id="zout" aria-label="Uzaklaş">−</button><button id="zin" aria-label="Yakınlaş">+</button><button id="legbtn" aria-pressed="false">Protokoller</button><button id="shell" aria-pressed="false">Kabuk saydam</button><button id="body" aria-pressed="false">Takipçi: tır</button><button id="drive" aria-pressed="false">Sürüş</button></div>
+  </div>
+  <div class="panel" id="leg" aria-label="Protokol süzgeci"></div>
+  <div class="panel" id="card" aria-live="polite"><b>Lider araç, %60 patlatılmış</b><p>Kablolar pinden pine çizildi. Protokol listesinden süz; bir parçaya ya da numaraya dokunarak bağlantılarını gör.</p></div>
+  <button id="cardx" aria-label="Kartı kapat">×</button>
+</section>
+
+<section class="band"><div class="in">
+  <h2 id="sema">Gerçek bağlantı şeması</h2>
+  <p class="lead">Her kutu bir modüldür; satırlar o modülün pinini ve bağlandığı yeri gösterir. Kontrol kartının kutusunda kullanılan her sinyalin MCU pini ve kart üzerindeki başlık numarası yazar.</p>
+  <div class="tabs" id="mtab"><button data-m="g474" aria-pressed="true">Lider · NUCLEO-G474RE</button><button data-m="f407" aria-pressed="false">Takipçi · STM32F407 Discovery</button></div>
+  <p class="fig-hint">Şemayı görmek için yana kaydır.</p><div class="fig" id="sch"></div>
+  <div class="warn"><b>Dikkat:</b> Bütün modüller 3,3 V mantıkla çalışır. QTR-8A 5 V ile beslenirse analog çıkışı 3,3 V'u aşar, bu yüzden 3,3 V raydan beslenir. Discovery'nin 3V çıkışı 100 mA ile sınırlı olduğu için (UM1472 §7.4) sensörler ayrı AMS1117-3.3 regülatörden beslenir. Bütün topraklar ortaktır. Zamanlayıcı ve I2C alternatif fonksiyon numaralarını CubeMX'te doğrula.</div>
+  <h3 style="font-size:20px;margin:18px 0 8px">Kablo listesi</h3>
+  <div class="scroll"><table class="stack" id="net"></table></div>
+</div></section>
+
+<section class="band zone"><div class="in">
+  <h2>Haberleşme protokolleri</h2>
+  <p class="lead">Araçlar arası tek kablosuz katman ESP-NOW'dur. Araç içinde her bağlantı kendi işine uygun protokolü kullanır.</p>
+  <div class="scroll"><table class="stack" id="proto"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Kullanılan teknolojiler</h2>
+  <p class="lead">Kartların ve modüllerin seçilme nedenleri. Ölçüler ve değerler üretici belgelerindeki tipik değerlerdir.</p>
+  <div class="grid" id="tech"></div>
+</div></section>
+
+<section class="band zone"><div class="in">
+  <h2>Gerçek fotoğraflar ve resmî 3B modeller</h2>
+  <p class="lead">Bu sayfa başka sitelerden resim yükleyemez ve üretici fotoğrafları telif kapsamındadır. Gerçek görünüm için iki yol var: parçalar gelince kendi fotoğraflarını çekip sunuma eklemek, ya da üreticilerin yayımladığı resmî 3B modelleri (ST'nin kart sayfalarındaki CAD dosyaları gibi) indirip .glb'ye çevirerek bu sahnedeki kutu modellerin yerine koymak.</p>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="in">Kaynaklar: ST UM2505 Rev 7 (NUCLEO-G474RE: Tablo 11, 15, 16, §7.4.1, §7.6.1), ST UM1472 Rev 9 (STM32F407G-DISC1: Tablo 7, §7.2, §7.3.3, §7.4). Modül pin sıraları yaygın kartlara göredir; satın aldığın modülün üzerindeki yazıyla karşılaştır. ESP-NOW standart V2X (ITS-G5/C-V2X) değildir; V2X davranışını temsil eden yayın katmanı olarak kullanılır.</div></footer>
+
+<script src="veri.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const K=window.KONVOY;const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const PN={mcu:"Kontrol kartı",esp:"ESP32",snE:"SN65 (ESP)",snM:"SN65 (MCU)",tb:"TB6612",motL:"Sol motor",motR:"Sağ motor",servo:"Servo",vl53:"VL53L1X",qtr:"QTR-8A",ina:"INA219",buck:"LM2596",ldo:"AMS1117",bat:"Batarya",sw:"Anahtar"};
+const pinTxt=(m,part,pin)=>part==="mcu"?`${K.MCU[m][pin][0]} (${K.MCU[m][pin][1]})`:pin;
+/* ---------- tables ---------- */
+let MSEL="g474";
+function netTable(){$("net").innerHTML="<thead><tr><th>Protokol</th><th>Bir uç</th><th>Öbür uç</th><th>Not</th></tr></thead><tbody>"+K.KABLO.map(w=>{const p=K.PROTO[w[4]];return `<tr><td><span class="dot" style="background:${p.renk}"></span>${esc(p.ad)}</td><td>${esc(PN[w[0]]+" · "+pinTxt(MSEL,w[0],w[1]))}</td><td>${esc((w[2]==="mcu"?K.MCU[MSEL].ad:PN[w[2]])+" · "+pinTxt(MSEL,w[2],w[3]))}</td><td>${esc(w[5])}</td></tr>`}).join("")+"</tbody>"}
+const PRO=[["ESP-NOW","Araçlar ↔ araçlar ↔ trafik ışığı","2,4 GHz, bağlantısız yayın, 10 Hz, ≤ 250 bayt","Durum (hız, ivme, fren sınırı), SPaT (faz, kalan süre)"],
+ ["CAN 2.0A","ESP32 (TWAI) ↔ STM32 (FDCAN/bxCAN)","500 kbit/s, 8 bayt çerçeve, 11 bit kimlik","Araç içi ağ: V2X verisi içeri, karar ve durum dışarı"],
+ ["I2C","STM32 ↔ VL53L1X (0x29), INA219 (0x40)","400 kHz, iki hat (SCL, SDA), ortak veri yolu","Mesafe ve enerji ölçümü"],
+ ["PWM","STM32 → TB6612 (20 kHz), servo (50 Hz)","Zamanlayıcı kanalları","Motor hızı ve direksiyon açısı"],
+ ["Enkoder (A/B)","Motor enkoderleri → STM32 zamanlayıcıları","Dörtlü (quadrature) sayım","Tekerlek hızı ve ivme"],
+ ["ADC","QTR-8A → STM32 analog girişleri","12 bit, 6 kanal","Çizginin konumu"],
+ ["GPIO","STM32 → TB6612 AIN/BIN/STBY","Dijital","Motor yönü, fren, uyandırma"],
+ ["SWD + USB","Bilgisayar → kartlar","ST-LINK (STM32), USB-UART (ESP32)","Yazılım yükleme ve hata ayıklama; deney sırasında kullanılmaz"]];
+$("proto").innerHTML="<thead><tr><th>Protokol</th><th>Nerede</th><th>Hız ve biçim</th><th>Ne taşır</th></tr></thead><tbody>"+PRO.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+const TECH=[["STM32G474RE · lider kontrol","Arm Cortex-M4F, 170 MHz, 512 KB flaş, 128 KB SRAM; FDCAN, gelişmiş zamanlayıcılar (HRTIM), 12 bit ADC.","Kontrol yasası, enkoder, PWM, CAN. NUCLEO-G474RE üzerinde."],
+ ["STM32F407VG · takipçi kontrol","Arm Cortex-M4F, 168 MHz, 1 MB flaş, 192 KB SRAM; iki bxCAN (yalnız klasik CAN).","Aynı kontrol.c. STM32F407G-DISC1 üzerinde."],
+ ["ESP32-WROOM-32 · V2X birimi","Çift çekirdek Xtensa LX6 240 MHz, Wi-Fi 802.11 b/g/n, Bluetooth, dahili TWAI (CAN 2.0).","ESP-NOW yayını ve CAN köprüsü; ek CAN yongası gerekmez."],
+ ["SN65HVD230 · CAN alıcı-verici","3,3 V, 1 Mbit/s'ye kadar, düşük güç kipi.","Mantık seviyesini CANH/CANL fark sinyaline çevirir."],
+ ["TB6612FNG · motor sürücü","Çift H-köprü MOSFET, ~1,2 A sürekli / 3,2 A tepe, PWM 100 kHz'e kadar.","İki tahrik motoru; L298N'den küçük ve verimli."],
+ ["VL53L1X · ToF mesafe","940 nm lazer, ~4 m menzil, I2C.","Takip aralığını ölçer (radar karşılığı)."],
+ ["INA219 · güç ölçer","Yüksek taraf akım/gerilim/güç, 12 bit, I2C.","Enerji tüketimi: yakıt tasarrufu iddiasının maketteki ölçüsü."],
+ ["QTR-8A · çizgi sensörü","8 kızılötesi verici-alıcı çifti, analog çıkış.","Aracı pistteki çizgide tutar; direksiyon servosuna girdi."],
+ ["Güç zinciri","2S Li-ion 7,4 V → LM2596 5 V (3 A) → AMS1117 3,3 V.","Motorlar ham batarya, kartlar 5 V, sensörler 3,3 V."]];
+$("tech").innerHTML=TECH.map(t=>`<div class="card2"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p><p class="t">${esc(t[2])}</p></div>`).join("");
+/* ---------- schematic ---------- */
+const BOX={esp:[10,20,215],snE:[10,250,215],snM:[245,20,215],vl53:[245,230,215],ina:[245,380,215],tb:[745,20,215],motL:[980,20,190],motR:[980,230,190],servo:[745,330,215],qtr:[745,440,215],bat:[10,660,215],sw:[245,660,215],buck:[480,660,240],ldo:[745,660,215]};
+function sch(){const m=MSEL,rows={},mrows=[];Object.keys(BOX).forEach(k=>rows[k]=[]);
+ K.KABLO.forEach(w=>{const [a,ap,b,bp,pr]=w;const add=(x,xp,y,yp)=>{if(x==="mcu"){if(!mrows.find(r=>r[0]===xp))mrows.push([xp,pr]);return}rows[x].push([xp,y==="mcu"?K.MCU[m][yp][0].split(" ")[0]:PN[y]+" "+yp,pr])};add(a,ap,b,bp);add(b,bp,a,ap)});
+ const H=k=>34+rows[k].length*16,MX=480,MY=150,MW=240,MH=38+mrows.length*15.5;
+ let s=`<svg viewBox="0 0 1180 ${Math.max(860,MY+MH+20)}" role="img" aria-label="Bağlantı şeması">`;
+ const center=k=>{const [x,y,w]=BOX[k];return [x+w/2,y+H(k)/2]};
+ // links
+ const pairs={};K.KABLO.forEach(w=>{const key=[w[0],w[2]].sort().join("|");(pairs[key]=pairs[key]||[]).push(w[4])});
+ Object.entries(pairs).forEach(([key,prs])=>{const [a,b]=key.split("|");const pr=prs[0];const col=K.PROTO[pr].renk;
+  const pt=k=>{if(k==="mcu")return null;return center(k)};let A=pt(a),B=pt(b);
+  const edge=(k,o)=>{if(k==="mcu"){const cx=MX+MW/2,cy=MY+MH/2;if(o[1]>MY+MH)return [Math.min(Math.max(o[0],MX+20),MX+MW-20),MY+MH];return o[0]<cx?[MX,Math.min(Math.max(o[1],MY+30),MY+MH-10)]:[MX+MW,Math.min(Math.max(o[1],MY+30),MY+MH-10)]}const [x,y,w]=BOX[k],h=H(k);const c=[x+w/2,y+h/2];if(Math.abs(o[1]-c[1])>Math.abs(o[0]-c[0])*h/w)return [c[0],o[1]>c[1]?y+h:y];return [o[0]>c[0]?x+w:x,c[1]]};
+  if(!A)A=edge("mcu",B);else if(!B)B=edge("mcu",A);
+  const P1=a==="mcu"?A:edge(a,B),P2=b==="mcu"?B:edge(b,A);
+  const mx=(P1[0]+P2[0])/2,my=(P1[1]+P2[1])/2;
+  s+=`<path d="M${P1[0]},${P1[1]} C${mx},${P1[1]} ${mx},${P2[1]} ${P2[0]},${P2[1]}" fill="none" stroke="${col}" stroke-width="${prs.length>2?4:3}" opacity=".85"/>`;
+  s+=`<text x="${mx}" y="${my-5}" text-anchor="middle" font-size="11" style="fill:${col};paint-order:stroke;stroke:var(--bg);stroke-width:4px" font-weight="600">${esc(K.PROTO[pr].ad.split(" ·")[0])}</text>`});
+ // module boxes
+ Object.entries(BOX).forEach(([k,[x,y,w]])=>{const h=H(k);s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--zone)" stroke="#8a93a8"/><text x="${x+10}" y="${y+20}" font-size="13" font-weight="600">${esc(K.PARCA[k][0])}</text>`;
+  rows[k].forEach((r,i)=>{const col=K.PROTO[r[2]].renk;s+=`<rect x="${x+10}" y="${y+30+i*16}" width="8" height="8" rx="2" fill="${col}"/><text x="${x+24}" y="${y+38+i*16}" font-size="11.5"><tspan font-weight="600">${esc(r[0])}</tspan> → ${esc(r[1])}</text>`})});
+ // MCU box
+ const mc=K.MCU[m];s+=`<rect x="${MX}" y="${MY}" width="${MW}" height="${MH}" rx="10" fill="color-mix(in srgb,#1240e0 10%,var(--bg))" stroke="#1240e0" stroke-width="2"/><text x="${MX+12}" y="${MY+24}" font-size="15" font-weight="700">${esc(mc.ad)}</text>`;
+ mrows.forEach((r,i)=>{const col=K.PROTO[r[1]].renk,[pin,hdr]=mc[r[0]];s+=`<rect x="${MX+12}" y="${MY+36+i*15.5}" width="8" height="8" rx="2" fill="${col}"/><text x="${MX+26}" y="${MY+44+i*15.5}" font-size="11"><tspan font-weight="600">${esc(pin)}</tspan> · ${esc(hdr)}</text>`});
+ s+="</svg>";$("sch").innerHTML=s}
+$("mtab").onclick=e=>{const b=e.target.closest("button");if(!b)return;MSEL=b.dataset.m;$("mtab").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));sch();netTable()};
+sch();netTable();
+/* ---------- 3D ---------- */
+if(!window.THREE){$("card").innerHTML="<b>3B görünüm yüklenemedi</b><p>Aşağıdaki şema ve tablolar aynı bilgiyi verir.</p>";return}
+const cv=$("gl"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});const PHONE=matchMedia("(max-width:600px), (pointer:coarse)").matches;R.setPixelRatio(Math.min(devicePixelRatio,PHONE?1.5:2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfd3d8);
+const C=new THREE.PerspectiveCamera(34,1,.5,3000);
+S.add(new THREE.HemisphereLight(0xffffff,0x9aa0a8,.75));
+const sun=new THREE.DirectionalLight(0xfff6ea,1.1);sun.castShadow=true;sun.shadow.mapSize.set(PHONE?1024:2048,PHONE?1024:2048);Object.assign(sun.shadow.camera,{left:-160,right:160,top:120,bottom:-120,near:10,far:600});sun.shadow.bias=-.0004;S.add(sun,sun.target);
+const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.55,metalness:0},o));
+const CT=[];function tex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const M=(w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.castShadow=o.receiveShadow=true;return o};
+const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};
+const Cyl=(r1,r2,h,m,s=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s),m);o.castShadow=o.receiveShadow=true;return o};
+/* floor + road */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),std({color:0xc4c8cd,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(420,80),std({map:tex(2048,400,(g,w,h)=>{g.fillStyle="#4a4e56";g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=62+rnd()*30|0;g.fillStyle=`rgb(${v},${v},${v+3})`;g.fillRect(rnd()*w,rnd()*h,2,2)}g.fillStyle="#f2f2ee";g.fillRect(0,8,w,6);g.fillRect(0,h-14,w,6);for(let x=0;x<w;x+=110)g.fillRect(x,h/2-3,60,6);g.fillStyle="#0c0c0e";g.fillRect(0,h*.75-5,w,10);g.fillRect(0,h*.25-5,w,10);g.fillStyle="#f2f2ee";g.fillRect(w*.72,h/2+4,16,h/2-18)}),roughness:.85}));
+road.rotation.x=-Math.PI/2;at(road,30,.05,0);road.receiveShadow=true;S.add(road);
+const LANE=20,STOPX=30+420*.22;
+/* materials */
+const metal=std({color:0xc3c8cf,metalness:.85,roughness:.28}),gold=std({color:0xd8b24a,metalness:.9,roughness:.3}),plastic=std({color:0x15161a,roughness:.75});
+const TOPS={},CHIPS={};function pcb(w,d,col,draw){const side=std({color:col,roughness:.5});const tw=w>=d?512:Math.round(512*w/d),th=w>=d?Math.round(512*d/w):512;const key=col+w+d+(draw?draw.toString():"");if(draw&&TOPS[key])return M(w,.16,d,[side,side,TOPS[key],side,side,side]);const top=draw?TOPS[key]=std({roughness:.45,map:tex(tw,Math.max(32,th),g=>{const f=tw/1024,W=1024,H=1024*d/w;g.scale(f,th>=32?th/H:f);g.fillStyle=col;g.fillRect(0,0,W,H);g.globalAlpha=.12;g.strokeStyle="#fff";g.lineWidth=1;for(let i=0;i<24;i++){g.beginPath();let x=rnd()*W,y=rnd()*H;g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*W*.4,y);g.lineTo(x+(rnd()-.5)*W*.4,y+(rnd()-.5)*H*.4);g.stroke()}g.globalAlpha=1;draw(g,W,H)})}):side;return M(w,.16,d,[side,side,top,side,side,side])}
+const T=(g,t,x,y,px,c="#fff",al="center",wt=600)=>{g.fillStyle=c;g.font=`${wt} ${px}px Inter, sans-serif`;g.textAlign=al;g.textBaseline="middle";g.fillText(t,x,y)};
+function chip(w,d,h,label,legs=true){const g=new THREE.Group();const ck=label+w+d;const cm=CHIPS[ck]||(CHIPS[ck]=std({map:tex(128,Math.max(32,Math.round(128*d/w)),(c,W,H)=>{c.fillStyle="#1c1d21";c.fillRect(0,0,W,H);T(c,label,W/2,H/2,Math.min(22,W/label.length*1.6),"#9aa0aa",undefined,500)}),roughness:.4}));g.add(M(w,h,d,cm));if(legs){const n=Math.max(4,Math.round(w/.05));const li=new THREE.InstancedMesh(new THREE.BoxGeometry(.03,.04,.12),metal,n*2),o=new THREE.Object3D();for(let i=0;i<n;i++)[-1,1].forEach((s,j)=>{o.position.set(-w/2+(i+.5)*w/n,-h/2+.02,s*(d/2+.05));o.updateMatrix();li.setMatrixAt(i*2+j,o.matrix)});g.add(li)}return g}
+function pins(g,n,cols,x,z,alongX=true,y=0){const p=.254,ip=new THREE.InstancedMesh(new THREE.BoxGeometry(.06,.6,.06),gold,n*cols),o=new THREE.Object3D();let k=0;for(let r=0;r<n;r++)for(let c=0;c<cols;c++){const a=(r-(n-1)/2)*p,b=(c-(cols-1)/2)*p;o.position.set(alongX?a:b,.45+y,alongX?b:a);o.updateMatrix();ip.setMatrixAt(k++,o.matrix)}ip.position.set(x,0,z);g.add(ip);g.add(at(M(alongX?n*p:cols*p,.25,alongX?cols*p:n*p,plastic),x,.2+y,z))}
+function femHdr(g,n,x,z,alongX=true){g.add(at(M(alongX?n*.254:.25,.85,alongX?.25:n*.254,plastic),x,.5,z))}
+const LEDS=[];function led(g,x,y,z,col){const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.08,.12),new THREE.MeshStandardMaterial({color:0x333,emissive:col,emissiveIntensity:0}));at(m,x,y,z);g.add(m);LEDS.push(m)}
+const row=(names,f)=>Object.fromEntries(names.map((n,i)=>[n,f(i)]));
+/* parts with pin anchors (local) */
+const P={
+ nucleo(){const g=new THREE.Group();g.add(pcb(8.25,7,"#f4f4f2",(c,W,H)=>{c.setLineDash([10,8]);c.strokeStyle="#9aa0aa";c.lineWidth=3;c.beginPath();c.moveTo(W*.78,0);c.lineTo(W*.78,H);c.stroke();c.setLineDash([]);T(c,"NUCLEO-G474RE",W*.42,H*.12,44,"#1d1e22");T(c,"MB1367",W*.42,H*.2,26,"#555");T(c,"ST-LINK-V3E",W*.89,H*.5,24,"#333");T(c,"CN7",W*.06,H*.04,22,"#333");T(c,"CN10",W*.06,H*.96,22,"#333");T(c,"USER",W*.62,H*.36,20,"#333");T(c,"RESET",W*.62,H*.64,20,"#333")}));
+  pins(g,19,2,0,-3.1);pins(g,19,2,0,3.1);femHdr(g,10,1.4,2.35);femHdr(g,8,-1.6,2.35);femHdr(g,8,1.4,-2.35);femHdr(g,6,-1.9,-2.35);
+  const u=chip(1.0,1.0,.14,"G474RE");at(u,-.6,.15,0);g.add(u);const st=chip(.7,.7,.1,"ST-LINK");at(st,3.2,.13,.9);g.add(st);
+  g.add(at(M(.6,.32,.8,metal),3.85,.2,0));g.add(at(Cyl(.22,.22,.18,std({color:0x2a6fdb})),1.4,.17,.4));g.add(at(Cyl(.22,.22,.18,plastic),1.4,.17,-.4));led(g,.4,.12,-1.2,0x22ff66);
+  const hp=(hdr,n)=>{if(hdr==="CN7"||hdr==="CN10"){const r=Math.floor((n-1)/2),c=(n-1)%2;return new THREE.Vector3((r-9)*.254,.8,(hdr==="CN7"?-3.1:3.1)+(c-.5)*.254)}const L={CN5:[1.4,2.35,10],CN9:[-1.6,2.35,8],CN6:[1.4,-2.35,8],CN8:[-1.9,-2.35,6]}[hdr];return new THREE.Vector3(L[0]+((n-1)-(L[2]-1)/2)*.254,.95,L[1])};
+  g.userData.hp=hp;return g},
+ disco(){const g=new THREE.Group();g.add(pcb(9.7,6.6,"#1d6b3a",(c,W,H)=>{T(c,"STM32F4DISCOVERY",W*.62,H*.5,40);T(c,"MB997",W*.62,H*.6,24,"#cde");T(c,"P1",W*.06,H*.08,22);T(c,"P2",W*.06,H*.92,22);T(c,"ST-LINK/V2-A",W*.9,H*.5,22,"#dfe")}));
+  pins(g,25,2,-.9,-2.67);pins(g,25,2,-.9,2.67);const u=chip(1.4,1.4,.14,"F407VG");at(u,-.6,.15,0);g.add(u);g.add(at(M(.75,.4,.8,metal),4.5,.22,.8));[0x22ff66,0xffa020,0xff3322,0x3377ff].forEach((c,i)=>led(g,-3.2+i*.3,.12,-.8,c));
+  g.userData.hp=(hdr,n)=>{const r=Math.floor((n-1)/2),c=(n-1)%2;return new THREE.Vector3(-.9+(r-12)*.254,.8,(hdr==="P1"?-2.67:2.67)+(c-.5)*.254)};return g},
+ esp(){const g=new THREE.Group();g.add(pcb(5.2,2.8,"#18191d",(c,W,H)=>{T(c,"ESP32-DevKitC",W*.33,H*.5,36);T(c,"EN",W*.08,H*.25,22);T(c,"BOOT",W*.08,H*.75,22)}));
+  const mod=new THREE.Group();mod.add(M(1.8,.3,1.6,std({map:tex(256,228,(c,W,H)=>{c.fillStyle="#cfd3d8";c.fillRect(0,0,W,H);T(c,"ESP32-WROOM-32",W/2,H*.4,24,"#333");T(c,"Wi-Fi + BT",W/2,H*.6,20,"#555")}),metalness:.7,roughness:.3})));at(mod,.6,.22,0);g.add(mod);
+  g.add(at(M(.9,.12,1.6,std({map:tex(256,450,(c,W,H)=>{c.fillStyle="#10131a";c.fillRect(0,0,W,H);c.strokeStyle="#c9a227";c.lineWidth=10;c.beginPath();let y=40;c.moveTo(40,y);for(let i=0;i<7;i++){c.lineTo(W-40,y);y+=26;c.lineTo(W-40,y);c.lineTo(40,y);y+=26;c.lineTo(40,y)}c.stroke()})})),2.05,.14,0));
+  pins(g,15,1,0,-1.25);pins(g,15,1,0,1.25);g.add(at(M(.7,.3,.8,metal),-2.4,.2,0));led(g,-1.6,.12,.6,0x3399ff);
+  g.userData.pins={"3V3":new THREE.Vector3(-1.78,.8,-1.25),GND:new THREE.Vector3(1.52,.8,-1.25),"5V":new THREE.Vector3(1.78,.8,-1.25),GPIO21:new THREE.Vector3(-.51,.8,1.25),GPIO22:new THREE.Vector3(-1.27,.8,1.25)};return g},
+ sn65(){const g=new THREE.Group();g.add(pcb(2,1.6,"#1f4fa8",(c,W,H)=>{T(c,"SN65HVD230",W*.42,H*.15,52);["3V3","GND","CTX","CRX","CANH","CANL"].forEach((t,i)=>T(c,t,W*.8,H*(.1+i*.16),34,"#fff","right"))}));const u=chip(.5,.4,.12,"230");at(u,-.25,.14,.05);g.add(u);g.add(at(M(.25,.12,.12,std({color:0x222})),-.4,.14,-.5));pins(g,6,1,.85,0,false);
+  g.userData.pins=row(["3V3","GND","CTX","CRX","CANH","CANL"],i=>new THREE.Vector3(.85,.8,(i-2.5)*.254));return g},
+ tb(){const g=new THREE.Group();g.add(pcb(2.2,2,"#9c1d2a",(c,W,H)=>T(c,"TB6612FNG",W/2,H/2,64)));const u=chip(.6,.8,.12,"6612");at(u,0,.14,0);g.add(u);pins(g,8,1,0,-.85);pins(g,8,1,0,.85);
+  const a=["VM","VCC","GND","AO1","AO2","BO2","BO1","GND2"],b=["PWMA","AIN2","AIN1","STBY","BIN1","BIN2","PWMB","GND3"];
+  g.userData.pins=Object.assign(row(a,i=>new THREE.Vector3((i-3.5)*.254,.8,-.85)),row(b,i=>new THREE.Vector3((i-3.5)*.254,.8,.85)));return g},
+ buck(){const g=new THREE.Group();g.add(pcb(4.3,2.1,"#1f4fa8",(c,W,H)=>{T(c,"LM2596",W*.5,H*.15,44);T(c,"IN+",W*.08,H*.2,30);T(c,"IN-",W*.08,H*.8,30);T(c,"OUT+",W*.9,H*.2,30);T(c,"OUT-",W*.9,H*.8,30)}));
+  g.add(at(Cyl(.55,.55,.7,std({color:0x2c2d30})),0,.5,0));g.add(at(Cyl(.35,.35,.9,std({color:0x22324d})),-1.3,.55,.45));g.add(at(Cyl(.35,.35,.9,std({color:0x22324d})),1.3,.55,.45));g.add(at(M(.5,.5,.5,std({color:0x2f62c8})),1.4,.35,-.5));const u=chip(.8,.6,.25,"LM2596",false);at(u,-1.2,.25,-.5);g.add(u);
+  g.userData.pins={"IN+":new THREE.Vector3(-1.95,.3,-.8),"IN-":new THREE.Vector3(-1.95,.3,.8),"OUT+":new THREE.Vector3(1.95,.3,-.8),"OUT-":new THREE.Vector3(1.95,.3,.8)};return g},
+ ldo(){const g=new THREE.Group();g.add(pcb(2.2,1.4,"#1f4fa8",(c,W,H)=>T(c,"AMS1117-3.3",W/2,H*.18,46)));const u=chip(.65,.35,.16,"1117",false);at(u,0,.17,0);g.add(u);pins(g,3,1,-.8,0,false);
+  g.userData.pins={IN:new THREE.Vector3(-.8,.8,-.254),GND:new THREE.Vector3(-.8,.8,0),OUT:new THREE.Vector3(-.8,.8,.254)};return g},
+ ina(){const g=new THREE.Group();g.add(pcb(2.3,2,"#5b2bb0",(c,W,H)=>{T(c,"INA219",W*.45,H*.15,56);T(c,"VIN+",W*.82,H*.35,30);T(c,"VIN-",W*.82,H*.65,30)}));const u=chip(.45,.35,.1,"219");at(u,-.1,.13,0);g.add(u);g.add(at(M(.4,.05,.2,std({color:0x111})),.2,.1,.5));g.add(at(M(.7,.7,1.3,std({color:0x1e7a3b})),.75,.4,0));pins(g,6,1,-.95,0,false);
+  g.userData.pins=Object.assign(row(["VCC","GND","SCL","SDA"],i=>new THREE.Vector3(-.95,.8,(i-2.5)*.254)),{"VIN+":new THREE.Vector3(.75,.8,.4),"VIN-":new THREE.Vector3(.75,.8,-.4)});return g},
+ vl53(){const g=new THREE.Group();const b=pcb(1.8,1.3,"#5b2bb0",(c,W,H)=>T(c,"VL53L1X",W/2,H*.82,40));b.rotation.z=Math.PI/2;g.add(b);g.add(at(M(.2,.3,.5,std({color:0x111})),.12,.1,0));g.add(at(M(.05,.12,.3,std({color:0x223355,metalness:.6,roughness:.1})),.23,.1,0));
+  g.userData.pins=row(["VIN","GND","SCL","SDA"],i=>new THREE.Vector3(-.2,-.8,(i-1.5)*.254));return g},
+ qtr(){const g=new THREE.Group();g.add(pcb(1.3,7.5,"#18191d",(c,W,H)=>{for(let i=0;i<8;i++)T(c,String(i+1),W*.25,H*(.08+i*.12),30)}));for(let i=0;i<8;i++){g.add(at(M(.3,.15,.3,std({color:0x111,emissive:0x220000})),0,-.15,-3.2+i*.92))}pins(g,10,1,.5,0,false);
+  g.userData.pins=Object.assign({VCC:new THREE.Vector3(.5,.8,-1.143),GND:new THREE.Vector3(.5,.8,-.889)},row(["1","2","3","4","5","6"],i=>new THREE.Vector3(.5,.8,-.635+i*.254)));return g},
+ bat(){const g=new THREE.Group();g.add(at(M(7.7,1.1,4.1,plastic),0,.55,0));[-1,1].forEach(s=>{const c=Cyl(.9,.9,6.5,std({map:tex(512,128,(x,W,H)=>{x.fillStyle="#1f6fd1";x.fillRect(0,0,W,H);T(x,"18650  3.7V",W/2,H/2,56)}),roughness:.35}));c.rotation.z=Math.PI/2;at(c,0,1.4,s*1);g.add(c)});
+  g.userData.pins={"+":new THREE.Vector3(3.6,1.2,-1),"-":new THREE.Vector3(3.6,1.2,1)};return g},
+ sw(){const g=new THREE.Group();g.add(at(M(1.4,.8,.8,plastic),0,.4,0));g.add(at(M(.3,.5,.25,std({color:0xdddddd})),0,1,0));g.userData.pins={"1":new THREE.Vector3(-.6,.6,0),"2":new THREE.Vector3(.6,.6,0)};return g},
+ motor(){const g=new THREE.Group();const can=Cyl(1.25,1.25,3.6,metal);can.rotation.x=Math.PI/2;at(can,0,0,1.8);g.add(can);g.add(at(M(2.5,2.5,2.4,std({color:0xc9a227,metalness:.6,roughness:.35})),0,0,-.9));const sh=Cyl(.2,.2,1.2,metal);sh.rotation.x=Math.PI/2;at(sh,0,.5,-2.6);g.add(sh);
+  const ep=pcb(2.6,.16,"#1b5e20");ep.rotation.x=Math.PI/2;at(ep,0,0,3.75);g.add(ep);const mg=Cyl(.6,.6,.3,std({color:0x333}));mg.rotation.x=Math.PI/2;at(mg,0,0,3.95);g.add(mg);
+  g.userData.pins=row(["M+","M-","GND","VCC","A","B"],i=>new THREE.Vector3(-.75+i*.3,1.3,3.85));return g},
+ servo(){const g=new THREE.Group();g.add(at(M(2.3,2.2,1.2,std({map:tex(256,256,(c,W,H)=>{c.fillStyle="#1f5fcf";c.fillRect(0,0,W,H);T(c,"9g servo",W/2,H/2,34)})})),0,1.1,0));g.add(at(M(3.2,.15,1.2,std({color:0x1f5fcf})),0,1.7,0));g.add(at(Cyl(.25,.25,.5,std({color:0xffffff})),.6,2.45,0));
+  g.userData.pins={SIG:new THREE.Vector3(-1.15,.6,-.3),"+5V":new THREE.Vector3(-1.15,.6,0),GND:new THREE.Vector3(-1.15,.6,.3)};return g}};
+/* vehicles */
+function wheel(dual){const g=new THREE.Group();const t=Cyl(2.5,2.5,dual?2.4:1.3,std({color:0x16171a,roughness:.9}),28);t.rotation.x=Math.PI/2;g.add(t);const r=Cyl(1.5,1.5,(dual?2.4:1.3)+.05,metal,16);r.rotation.x=Math.PI/2;g.add(r);return g}
+function livery(col,txt){return tex(1024,256,(g,w,h)=>{g.fillStyle="#f3f4f6";g.fillRect(0,0,w,h);g.fillStyle=col;g.fillRect(0,h*.72,w,h*.12);g.fillStyle="#dfe2e7";for(let x=0;x<w;x+=46)g.fillRect(x,0,2,h*.7);g.fillStyle=col;g.font="700 88px 'Space Grotesk', sans-serif";g.fillText(txt,40,h*.5)})}
+function vehicle(kind,col,mcu,name){
+ const V=new THREE.Group();S.add(V);const parts={},list=[];const hex="#"+col.toString(16).padStart(6,"0");
+ const add=(key,obj,x,y,z,ex,info)=>{at(obj,x,y,z);V.add(obj);const p={key,obj,base:new THREE.Vector3(x,y,z),ex:new THREE.Vector3(...ex),info};list.push(p);if(key)parts[key]=p;return obj};
+ const shell=new THREE.Group(),shellMats=[];const sm=m=>{shellMats.push(m);return m};const bus=kind==="otobus",L=bus?60:82;
+ if(!bus){const cm=sm(std({color:col,metalness:.3,roughness:.35}));shell.add(at(M(11,13.5,12.6,cm),-6.5,11.5,0));shell.add(at(M(9,2.5,12,cm),-7.3,19.4,0));const gl=sm(std({color:0x1a2a3c,metalness:.4,roughness:.08}));shell.add(at(M(.2,5,11.4,gl),-1,14.6,0));[-1,1].forEach(s=>shell.add(at(M(4.5,4,.2,gl),-4,14.4,s*6.32)));
+  shell.add(at(M(.3,6,8,sm(std({color:0x2a2c31}))),-.9,8,0));shell.add(at(M(1,2.2,12.6,sm(std({color:0x2a2c31}))),-.6,4.7,0));[-1,1].forEach(s=>{shell.add(at(M(.4,.8,1.8,sm(std({color:0xfff6d8,emissive:0xfff0c0,emissiveIntensity:.6}))),-.4,6.4,s*4.6));shell.add(at(M(.4,2.6,.4,sm(std({color:0x222}))),-2.6,14,s*7.4))});
+  shell.add(at(M(58,15,12.7,sm(std({map:livery(hex,name.toUpperCase()),roughness:.55}))),-42,12.6,0));}
+ else{shell.add(at(M(60,13.5,12.6,sm(std({map:tex(1024,256,(g,w,h)=>{g.fillStyle="#f4f5f7";g.fillRect(0,0,w,h);g.fillStyle="#1c2533";g.fillRect(70,h*.14,w-120,h*.38);g.fillStyle=hex;g.fillRect(0,h*.66,w,h*.1);g.font="700 60px 'Space Grotesk', sans-serif";g.fillText(name.toUpperCase(),80,h*.92)}),roughness:.45}))),-30.2,10.2,0));shell.add(at(M(.2,7,11.8,sm(std({color:0x1a2a3c,metalness:.4,roughness:.08}))),-.15,12,0));}
+ add(null,shell,0,0,0,[0,20,-36],["Gövde kabuğu",bus?"1:20 otobüs gövdesi; aynı şasenin üstüne takılır.":"1:20 çekici ve kısa dorse; 3B baskı ya da hazır maket, şaseye vidayla.","≈ "+L+" × 12,7 cm"]);
+ const pe=bus?-57:-71;add(null,M(-3-pe,.3,11,std({color:0xbfd8ff,transparent:true,opacity:.45,roughness:.1})),(-3+pe)/2,3.4,0,[0,0,0],["Şase plakası","3 mm akrilik; kartlar M3 aralayıcılarla oturur.",""]);
+ const ax=bus?{f:-9,d:-44,r:[]}:{f:-5,d:-22,r:[-62,-67]};
+ [[ax.f,false],[ax.d,true],...ax.r.map(x=>[x,true])].forEach(([x,dual])=>[-1,1].forEach(s=>add(null,wheel(dual),x,2.5,s*5.6,[0,0,s*10],["Tekerlek","Ø 5 cm (1:20)",""])));
+ const lay=bus?{tb:-36,ina:-13,buck:-14,ldo:-19,mcu:-24,sn:-31,esp:-36,bat:-52,sw:-56}:{tb:-15,ina:-27,buck:-28,ldo:-33,mcu:-40,sn:-49,esp:-55,bat:-63,sw:-69};
+ const mk=(key,fn,x,y,z,ex,rot)=>{const o=P[fn]();if(rot)o.rotation.y=rot;return add(key,o,x,y,z,ex,K.PARCA[key]||null)};
+ mk("motL","motor",ax.d,2.5,-2.6,[0,-2,-16],Math.PI);mk("motR","motor",ax.d,2.5,2.6,[0,-2,16]);
+ mk("servo","servo",ax.f,3.6,0,[4,-3,-12]);mk("qtr","qtr",-2.2,1.2,0,[8,-4,0]);mk("vl53","vl53",.4,5.5,0,[10,4,0]);
+ mk("tb","tb",lay.tb,3.7,0,[0,9,4]);mk("ina","ina",lay.ina,3.7,-3.4,[0,11,-9]);mk("buck","buck",lay.buck,3.7,3.2,[0,8,10]);mk("ldo","ldo",lay.ldo,3.7,-3.4,[0,15,-9]);
+ const mcuKey=mcu==="g474"?"nucleo":"disco";mk("mcu",mcuKey,lay.mcu,4.1,0,[0,18,0]);parts.mcu.info=[K.MCU[mcu].ad+" · kontrol birimi",mcu==="g474"?"STM32G474RE, Cortex-M4F 170 MHz; FDCAN.":"STM32F407VG, Cortex-M4F 168 MHz; bxCAN.","Takip kontrolü, w(A), kabiliyet aralığı, hız önerisi (kontrol.c)."];
+ mk("snM","sn65",lay.sn,3.7,-3.1,[0,13,-9]);mk("snE","sn65",lay.sn,3.7,3.1,[0,13,9]);mk("esp","esp",lay.esp,4.1,0,[0,24,4]);mk("bat","bat",lay.bat,3.6,0,[0,5,0]);mk("sw","sw",lay.sw,3.6,3.8,[0,5,8]);
+ const ant=()=>parts.esp.obj.localToWorld(new THREE.Vector3(2.05,.5,0));
+ return {V,parts,list,shellMats,mcu,L,ex:0,exWant:0,ant,wires:new THREE.Group(),wireEx:-1}}
+const lead=vehicle("tir",0x2f5bff,"g474","Lider"),folT=vehicle("tir",0xd9832b,"f407","Takipçi"),folB=vehicle("otobus",0xd9832b,"f407","Takipçi");folB.V.visible=false;let fol=folT;
+[lead,folT,folB].forEach(v=>v.V.add(v.wires));
+/* wires */
+const ON=Object.fromEntries(Object.keys(K.PROTO).map(k=>[k,k!=="gnd"]));
+const mats={};Object.entries(K.PROTO).forEach(([k,p])=>mats[k]=std({color:p.renk,roughness:.45,emissive:p.renk,emissiveIntensity:.15}));
+function anchor(v,key,pin){const p=v.parts[key];if(!p)return null;let loc;if(key==="mcu"){const [h,n]=K.MCU[v.mcu][pin][1].split(" ")[0].split("-");loc=p.obj.userData.hp(h,+n)}else loc=p.obj.userData.pins&&p.obj.userData.pins[pin];if(!loc)return null;const w=p.obj.localToWorld(loc.clone());return v.V.worldToLocal(w)}
+function buildWires(v){v.wires.children.forEach(c=>c.geometry.dispose());v.wires.clear();v.V.updateMatrixWorld(true);
+ K.KABLO.forEach((w,i)=>{if(!ON[w[4]])return;const a=anchor(v,w[0],w[1]),b=anchor(v,w[2],w[3]);if(!a||!b)return;const lift=1.2+(i%5)*.35+a.distanceTo(b)*.06;const m1=a.clone().lerp(b,.25),m2=a.clone().lerp(b,.75);m1.y=Math.max(a.y,b.y)+lift;m2.y=m1.y;
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,a.clone().setY(a.y+.5),m1,m2,b.clone().setY(b.y+.5),b]),24,w[4].startsWith("guc")||w[4]==="gnd"?.11:.07,5,false);const mesh=new THREE.Mesh(g,mats[w[4]]);mesh.userData.w=w;v.wires.add(mesh)});v.wireEx=v.ex}
+/* traffic light */
+const rsu=new THREE.Group();S.add(rsu);at(rsu,STOPX+4,0,LANE+18);rsu.add(at(M(9,4,6,std({color:0x30343b})),0,2,0));rsu.add(at(Cyl(.6,.7,34,metal),0,21,0));
+const head=new THREE.Group();at(head,-1,36,0);rsu.add(head);head.add(at(M(2.6,8,2.6,std({color:0x16181d})),0,0,0));
+const lamps=[0xff2a1a,0xffa800,0x22ff66].map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.8,16,12),new THREE.MeshStandardMaterial({color:0x2a2d33,emissive:c,emissiveIntensity:0}));at(m,-1.35,2.5-i*2.5,0);head.add(m);return m});
+const rsuEsp=P.esp();at(rsuEsp,0,4.2,0);rsu.add(rsuEsp);
+/* ESP-NOW rings */
+const rings=[];const ring=c=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,.12,6,48),new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));m.rotation.x=Math.PI/2;S.add(m);return m};
+for(let i=0;i<3;i++)rings.push({m:ring(0x2f5bff),src:()=>lead.ant(),ph:i/3},{m:ring(0xd9832b),src:()=>fol.ant(),ph:i/3+.15},{m:ring(0x2fbf71),src:()=>rsu.localToWorld(new THREE.Vector3(-1,40,0)),ph:i/3+.3});
+/* tags + info */
+let TAGS=[];const tagsEl=$("tags");
+function rebuildTags(){TAGS=[];[lead,fol].forEach(v=>Object.values(v.parts).forEach(p=>TAGS.push({p,v})));TAGS.push({p:{obj:rsuEsp,key:"rsu",info:["Akıllı trafik ışığı","ESP32 + kırmızı/sarı/yeşil LED. Her 100 ms'de faz ve kalan süreyi (SPaT) ESP-NOW ile yayınlar.","Direk ≈ 36 cm"]},v:null});tagsEl.innerHTML=TAGS.map((t,i)=>`<button class="tag" data-i="${i}" aria-label="${esc(t.p.info[0])}">${i+1}</button>`).join("")}
+rebuildTags();
+function info(t,i){const v=t.v,k=t.p.key;let conn="";if(v&&k){const m=v.mcu;const L=K.KABLO.filter(w=>w[0]===k||w[2]===k).map(w=>{const me=w[0]===k?[w[1],w[2],w[3]]:[w[3],w[0],w[1]];return `<li><span class="dot" style="background:${K.PROTO[w[4]].renk}"></span>${esc(pinTxt(m,k,me[0]))} → ${esc((me[1]==="mcu"?K.MCU[m].kisa:PN[me[1]])+" "+pinTxt(m,me[1],me[2]))}</li>`});conn=L.length?`<ul>${L.join("")}</ul>`:""}
+ $("card").innerHTML=`<b>${i!=null?(i+1)+". ":""}${esc(t.p.info[0])}${v?" · "+(v===lead?"lider":"takipçi"):""}</b><p>${esc(t.p.info[1])}</p>${t.p.info[2]?`<div class="spec">${esc(t.p.info[2])}</div>`:""}${conn}`;tagsEl.querySelectorAll(".tag").forEach((b,j)=>b.setAttribute("aria-pressed",j===i))}
+tagsEl.onclick=e=>{const b=e.target.closest(".tag");if(b)info(TAGS[+b.dataset.i],+b.dataset.i)};
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let moved=false;
+cv.addEventListener("click",e=>{if(moved)return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,C);const hit=ray.intersectObjects([lead.V,fol.V,rsu],true)[0];if(!hit)return;let o=hit.object;
+ if(o.userData.w){const w=o.userData.w,v=lead.V===o.parent.parent?lead:fol,m=v.mcu;$("card").innerHTML=`<b><span class="dot" style="background:${K.PROTO[w[4]].renk}"></span>${esc(K.PROTO[w[4]].ad)}</b><p>${esc(PN[w[0]]+" "+pinTxt(m,w[0],w[1])+" → "+(w[2]==="mcu"?K.MCU[m].ad:PN[w[2]])+" "+pinTxt(m,w[2],w[3]))}</p>${w[5]?`<div class="spec">${esc(w[5])}</div>`:""}`;return}
+ while(o){const i=TAGS.findIndex(t=>t.p.obj===o);if(i>=0){info(TAGS[i],i);return}const t=[lead,fol].flatMap(v=>v.list.map(p=>({p,v}))).find(a=>a.p.obj===o);if(t){info(t,null);return}o=o.parent}});
+/* legend / protocol filter */
+$("leg").innerHTML="<div style='font-size:12px;color:#9fb0d6'>Protokoller (dokun: göster/gizle)</div>"+Object.entries(K.PROTO).map(([k,p])=>`<button data-k="${k}" aria-pressed="${ON[k]}"><i style="background:${p.renk}"></i>${esc(p.ad)}</button>`).join("");
+$("leg").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;ON[k]=!ON[k];b.setAttribute("aria-pressed",ON[k]);[lead,fol].forEach(v=>v.wireEx=-1)};
+/* controls */
+let focus="lider",drive=false,trans=false,ex=.6;
+const FOC=[["lider","Lider"],["takipci","Takipçi"],["isik","Işık"],["genel","Genel"]];
+$("focus").innerHTML=FOC.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===focus}">${n}</button>`).join("");
+$("focus").onclick=e=>{const b=e.target.closest("button");if(!b)return;focus=b.dataset.f;$("focus").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));setEx();camGo()};
+function setEx(){lead.exWant=focus==="lider"||focus==="genel"?ex:0;fol.exWant=focus==="takipci"||focus==="genel"?ex:0;$("exv").textContent="%"+Math.round(ex*100)}
+$("ex").oninput=e=>{ex=e.target.value/100;if(focus==="isik")focus="lider";setEx()};
+$("shell").onclick=()=>{trans=!trans;$("shell").setAttribute("aria-pressed",trans);[lead,folT,folB].forEach(v=>v.shellMats.forEach(m=>{m.transparent=trans;m.opacity=trans?.2:1;m.depthWrite=!trans;m.needsUpdate=true}))};
+$("body").onclick=()=>{const toBus=fol===folT,old=fol;fol=toBus?folB:folT;fol.ex=old.ex;fol.exWant=old.exWant;fol.wireEx=-1;old.V.visible=false;fol.V.visible=true;$("body").textContent=toBus?"Takipçi: otobüs":"Takipçi: tır";$("body").setAttribute("aria-pressed",toBus);rebuildTags();camGo()};
+$("drive").onclick=()=>{drive=!drive;$("drive").setAttribute("aria-pressed",drive);if(drive){ex=0;$("ex").value=0;focus="genel";$("focus").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="genel"));setEx();$("card").innerHTML="<b>Sürüş: ESP-NOW yayınları</b><p>Mavi halkalar liderin, turuncu takipçinin, yeşil ışığın 10 Hz yayınıdır.</p>"}camGo()};
+/* camera */
+let zoomF=1,orb={th:.62,ph:.86,r:120},tgt=new THREE.Vector3(),tgtW=new THREE.Vector3(),rW=120,drag=null;
+function camGo(){const L=lead.V.position,F=fol.V.position,e=Math.max(lead.exWant,fol.exWant);if(focus==="lider"){tgtW.set(L.x-34,6+e*8,L.z+2);rW=85+e*55}else if(focus==="takipci"){tgtW.set(F.x-(fol.L>70?34:26),6+e*8,F.z+2);rW=(fol.L>70?85:75)+e*55}else if(focus==="isik"){tgtW.set(STOPX,18,LANE+10);rW=110}else{tgtW.set((L.x+F.x)/2-30,6,LANE);rW=300}rW*=zoomF*(C.aspect<1?1.55:1)}
+const pts=new Map();let pinch=null;const pd=()=>{const [a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){drag=[e.clientX,e.clientY];moved=false}if(pts.size===2){pinch={d:pd(),z:zoomF};moved=true}if(e.pointerType!=="touch")cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2&&pinch){zoomF=Math.min(4,Math.max(.3,pinch.z*pinch.d/Math.max(20,pd())));camGo();return}if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3)moved=true;orb.th-=dx*.006;if(e.pointerType!=="touch")orb.ph=Math.min(1.45,Math.max(.08,orb.ph+dy*.005));drag=[e.clientX,e.clientY]});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0)drag=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomF=Math.min(4,Math.max(.3,zoomF*(1+e.deltaY*.001)));camGo()},{passive:false});
+$("zin").onclick=()=>{zoomF=Math.max(.3,zoomF/1.25);camGo()};$("zout").onclick=()=>{zoomF=Math.min(4,zoomF*1.25);camGo()};
+$("legbtn").onclick=()=>{const a=$("leg").classList.toggle("acik");$("legbtn").setAttribute("aria-pressed",a);if(a)$("card").classList.remove("acik")};
+$("cardx").onclick=()=>$("card").classList.remove("acik");
+new MutationObserver(()=>{if(matchMedia("(max-width:600px)").matches){$("card").classList.add("acik");$("leg").classList.remove("acik");$("legbtn").setAttribute("aria-pressed",false)}}).observe($("card"),{childList:true});
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.fov=w<600?50:34;C.updateProjectionMatrix();if(typeof camGo==="function"&&lead)camGo()}
+new ResizeObserver(size).observe(cv);size();
+const gap=34;function place(x){lead.V.position.set(x,0,LANE);[folT,folB].forEach(v=>v.V.position.set(x-lead.L-gap,0,LANE))}
+place(STOPX-30);setEx();camGo();tgt.copy(tgtW);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,v3=new THREE.Vector3();let last=null,t=0,dx=0;
+function loop(now){const dt=last==null?0:Math.min(.1,(now-last)/1000);last=now;t+=dt;
+ if(drive){dx+=dt*45;if(dx>420)dx=0;place(STOPX-240+dx);camGo()}
+ [lead,fol].forEach(v=>{v.ex+=(v.exWant-v.ex)*Math.min(1,dt*5);if(Math.abs(v.ex-v.exWant)<.002)v.ex=v.exWant;const e=ease(v.ex);v.list.forEach(p=>p.obj.position.copy(p.base).addScaledVector(p.ex,e));if(Math.abs(v.ex-v.wireEx)>.03||v.wireEx<0||(v.ex===v.exWant&&v.ex!==v.wireEx))buildWires(v)});
+ if(focus!=="genel"&&!drive)camGo();
+ const c=t%14,li=c<6?0:c<8?1:2;lamps.forEach((m,i)=>m.material.emissiveIntensity=i===li?2.4:0);
+ rings.forEach(r=>{const p=((t*.9+r.ph)%1);r.m.position.copy(r.src());r.m.scale.setScalar(2+p*22);r.m.material.opacity=(1-p)*.45});
+ LEDS.forEach((l,i)=>l.material.emissiveIntensity=(Math.floor(t*5+i)%2)?1.8:.1);
+ if(!drag&&!drive&&!reduce)orb.th+=dt*.05;
+ tgt.lerp(tgtW,Math.min(1,dt*3));orb.r+=(rW-orb.r)*Math.min(1,dt*3);
+ C.position.set(tgt.x+Math.cos(orb.th)*orb.r*Math.cos(orb.ph),tgt.y+Math.sin(orb.ph)*orb.r,tgt.z+Math.sin(orb.th)*orb.r*Math.cos(orb.ph));C.lookAt(tgt);
+ sun.target.position.copy(tgt);sun.position.set(tgt.x-120,260,tgt.z+160);R.render(S,C);
+ const W=cv.clientWidth,H=cv.clientHeight;TAGS.forEach((tg,i)=>{const el=tagsEl.children[i];if(!el)return;const v=tg.v;const vis=!v||(v.V.visible&&v.ex>.3);if(!vis){el.style.display="none";return}tg.p.obj.getWorldPosition(v3);v3.y+=2;v3.project(C);const on=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;el.style.display=on?"grid":"none";el.style.left=((v3.x+1)/2*W)+"px";el.style.top=((1-v3.y)/2*H)+"px"});
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
