@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>HTML-Datei auf iPhone und iPad öffnen – mit funktionierendem Quiz</title>
+<meta name="description" content="Warum Buttons in einer HTML-Datei in der iPhone-Vorschau nicht reagieren, wie du prüfst, ob sie offline funktioniert, und wie deine Quiz-Antworten erhalten bleiben.">
+<link rel="icon" href="/tapleaf/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.tunahandilercan.com.tr/tapleaf/de/guide/">
+<link rel="alternate" hreflang="en" href="https://www.tunahandilercan.com.tr/tapleaf/guide/">
+<link rel="alternate" hreflang="tr" href="https://www.tunahandilercan.com.tr/tapleaf/tr/guide/">
+<link rel="alternate" hreflang="de" href="https://www.tunahandilercan.com.tr/tapleaf/de/guide/">
+<link rel="alternate" hreflang="x-default" href="https://www.tunahandilercan.com.tr/tapleaf/guide/">
+<style>
+:root { color-scheme: light dark; --fg: #1c1c1e; --muted: #5c5c61; --bg: #fff; --line: #d1d1d6; --accent: #0b6e63; --bad: #b3261e }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #f2f2f7; --muted: #aeaeb2; --bg: #000; --line: #38383a; --accent: #4cc2b3; --bad: #ff8a80 }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.55 system-ui, sans-serif }
+header, main, footer { max-width: 42rem; margin-inline: auto; padding: 1rem 1.25rem }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
+nav a { display: inline-block; padding-block: .6rem }
+a { color: var(--accent) }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+[aria-current] { font-weight: 600; color: var(--fg); text-decoration: none }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: .5rem 0 }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 .4rem }
+p { margin: 0 0 .75rem; overflow-wrap: anywhere }
+.updated { color: var(--muted) }
+.icon { width: 5rem; height: 5rem; display: block; margin-block: 1rem }
+fieldset { border: 1px solid var(--line); border-radius: 14px; margin: 1.5rem 0; padding: 1rem }
+legend { font-weight: 600; padding-inline: .4rem }
+fieldset label { display: block; border: 1.5px solid var(--line); border-radius: 10px; margin-block: .5rem; padding: .65rem .8rem; cursor: pointer }
+fieldset label span { display: none; margin-top: .25rem }
+label:has(:checked) { border-color: var(--bad) }
+label.right:has(:checked) { border-color: var(--accent) }
+label:has(:checked) span { display: block }
+label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px }
+.status { border-inline-start: 4px solid var(--accent); padding-inline-start: .8rem; margin-top: 2rem }
+footer { border-top: 1px solid var(--line); margin-top: 2rem }
+</style>
+</head>
+<body>
+<header><nav aria-label="Tapleaf">
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/">Tapleaf</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/guide/" aria-current="page">Anleitung</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/support/">Support</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/privacy/">Datenschutz</a>
+</nav></header>
+<main>
+<h1>HTML-Datei auf iPhone und iPad öffnen: So geht’s</h1>
+<p>ChatGPT, Claude und Gemini können dir eine Lernzusammenfassung oder ein Quiz als HTML-Datei erstellen. Auf dem iPhone öffnet sich oft eine Seite, auf der nichts reagiert. Hier erfährst du, warum das so ist und was du tun kannst.</p>
+<h2>Warum funktionieren die Buttons nicht?</h2>
+<p>Wenn du in Dateien, Mail oder einem Chat auf eine HTML-Datei tippst, zeigt das iPhone eine Vorschau. Die Vorschau zeichnet die Seite, führt aber ihre Skripte nicht aus. Ein Quiz braucht Skripte, um deine Antwort zu prüfen, deshalb passiert beim Tippen nichts.</p>
+<p>Die Datei ist nicht kaputt. Sie braucht eine App, die sie als echte Seite öffnet.</p>
+<h2>So funktioniert sie</h2>
+<p>Tippe im Chat oder in Dateien auf „Teilen“ und wähle eine App, die HTML-Dateien öffnet. In Tapleaf wird die Seite zu einer Notiz: Buttons, Karten und Diagramme funktionieren, und morgen ist sie noch da.</p>
+<p>Hat dir die KI Code statt einer Datei gezeigt? Kopiere alles und nutze in der App „Seitencode einsetzen“.</p>
+<h2>Ist alles in der Datei?</h2>
+<p>Öffne die Datei in Tapleaf, das Notizen offline hält, oder am Computer im Browser bei ausgeschaltetem Internet. Fehlt ein Diagramm, eine Formel oder ein Bild, lädt die Seite es aus dem Internet. Die iPhone-Vorschau verrät dir das nicht: Sie lässt alles weg, was ein Skript zeichnet.</p>
+<p>Schreib der KI: „Packe das gesamte CSS, alle Skripte, Schriften und Bilder in eine einzige HTML-Datei und lade nichts aus dem Internet.“ Braucht eine Notiz etwas aus dem Internet, sagt Tapleaf es dir und gibt dir einen fertigen Prompt zum Kopieren. KaTeX, Chart.js und Tailwind CSS bringt die App selbst mit, deshalb funktionieren viele Formeln und Diagramme ohne Internet.</p>
+<h2>Bleiben meine Antworten erhalten?</h2>
+<p>Das hängt von der Seite ab. Viele Quizze vergessen beim Schließen alles. Andere speichern deine Antworten, und Tapleaf bewahrt auf, was die Seite speichert, für jede Notiz getrennt.</p>
+<p>Ergänze, wenn du um ein Quiz bittest: „Speichere meine Antworten in localStorage und zeige sie wieder an, wenn ich zurückkomme.“</p>
+<h2>Kann ich darauf schreiben?</h2>
+<p>Ja. Tippe in Tapleaf auf „Schreiben“: Die Seite wird zu Papier, auf dem du mit dem Apple Pencil oder dem Finger schreibst. Deine Datei bleibt unverändert, und du kannst die Seite mit deiner Handschrift als PDF verschicken. Schreiben ist kostenlos.</p>
+<h2>Ist es sicher, eine zugeschickte Datei zu öffnen?</h2>
+<p>In einer HTML-Datei kann beliebiger Code stecken. Gib dort nie ein Passwort ein. Tapleaf ist darauf ausgelegt, Notizen vom Internet fernzuhalten, und fragt, bevor ein Link geöffnet wird. Kein Schutz ist perfekt, öffne deshalb nur Dateien von Personen und Diensten, denen du vertraust.</p>
+<p class="status">Tapleaf ist noch nicht im App Store. Die App wird gerade getestet.</p>
+</main>
+<footer><nav aria-label="Language">
+<a href="https://www.tunahandilercan.com.tr/tapleaf/guide/" lang="en" hreflang="en">English</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/tr/guide/" lang="tr" hreflang="tr">Türkçe</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/guide/" lang="de" hreflang="de" aria-current="page">Deutsch</a>
+</nav></footer>
+</body>
+</html>
