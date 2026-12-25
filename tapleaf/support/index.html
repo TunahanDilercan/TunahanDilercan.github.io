@@ -5,54 +5,109 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b6e63">
 <title>Tapleaf Support</title>
 <meta name="description" content="Short answers to common questions. If yours isn’t here, write to support@tunahandilercan.com.tr.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tapleaf">
+<meta property="og:title" content="Tapleaf Support">
+<meta property="og:description" content="Short answers to common questions. If yours isn’t here, write to support@tunahandilercan.com.tr.">
+<meta property="og:url" content="https://www.tunahandilercan.com.tr/tapleaf/support/">
+<meta property="og:image" content="https://www.tunahandilercan.com.tr/tapleaf/img/share-en.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/tapleaf/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/tapleaf/img/icon-180.png">
 <link rel="canonical" href="https://www.tunahandilercan.com.tr/tapleaf/support/">
 <link rel="alternate" hreflang="en" href="https://www.tunahandilercan.com.tr/tapleaf/support/">
 <link rel="alternate" hreflang="tr" href="https://www.tunahandilercan.com.tr/tapleaf/tr/support/">
 <link rel="alternate" hreflang="de" href="https://www.tunahandilercan.com.tr/tapleaf/de/support/">
 <link rel="alternate" hreflang="x-default" href="https://www.tunahandilercan.com.tr/tapleaf/support/">
 <style>
-:root { color-scheme: light dark; --fg: #1c1c1e; --muted: #5c5c61; --bg: #fff; --line: #d1d1d6; --accent: #0b6e63; --bad: #b3261e }
+:root { color-scheme: light dark; --pine: #0b6e63; --deep: #07463f; --fg: #14211f; --muted: #4c5d5a; --bg: #fff; --soft: #eaf4f1; --line: #cfdedb; --accent: #0b6e63 }
 @media (prefers-color-scheme: dark) {
-  :root { --fg: #f2f2f7; --muted: #aeaeb2; --bg: #000; --line: #38383a; --accent: #4cc2b3; --bad: #ff8a80 }
+  :root { --fg: #edf5f3; --muted: #a9bbb7; --bg: #0c1413; --soft: #12201e; --line: #2b3d3a; --accent: #5fd6c4 }
 }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.55 system-ui, sans-serif }
-header, main, footer { max-width: 42rem; margin-inline: auto; padding: 1rem 1.25rem }
-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
-nav a { display: inline-block; padding-block: .6rem }
-a { color: var(--accent) }
-a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-[aria-current] { font-weight: 600; color: var(--fg); text-decoration: none }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: .5rem 0 }
-h2 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 .4rem }
-p { margin: 0 0 .75rem; overflow-wrap: anywhere }
-.updated { color: var(--muted) }
-.icon { width: 5rem; height: 5rem; display: block; margin-block: 1rem }
-fieldset { border: 1px solid var(--line); border-radius: 14px; margin: 1.5rem 0; padding: 1rem }
-legend { font-weight: 600; padding-inline: .4rem }
-fieldset label { display: block; border: 1.5px solid var(--line); border-radius: 10px; margin-block: .5rem; padding: .65rem .8rem; cursor: pointer }
-fieldset label span { display: none; margin-top: .25rem }
-label:has(:checked) { border-color: var(--bad) }
-label.right:has(:checked) { border-color: var(--accent) }
-label:has(:checked) span { display: block }
-label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px }
-.status { border-inline-start: 4px solid var(--accent); padding-inline-start: .8rem; margin-top: 2rem }
-footer { border-top: 1px solid var(--line); margin-top: 2rem }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere }
+a { color: var(--accent); text-underline-offset: .18em }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px }
+.wrap { max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem }
+.top { background: var(--pine); color: #fff }
+.top a { color: #fff }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; padding-block: .75rem }
+.brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; text-decoration: none }
+.brand img { width: 2.25rem; height: 2.25rem; border-radius: .55rem; box-shadow: 0 0 0 1px #ffffff59 }
+nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem }
+nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none }
+nav a:hover { text-decoration: underline }
+nav [aria-current] { font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px }
+h1 { font-weight: 750; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; margin: 0 }
+h2 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; margin: 0 0 .4rem }
+p { margin: 0 0 .8rem; overflow-wrap: anywhere }
+.hero { display: grid; gap: 2.5rem; padding-block: 2rem 3.5rem }
+.hero > *, .shows > * { min-width: 0 }
+.hero h1 { font-size: min(clamp(1.9rem, 1rem + 5.6vw, 4.2rem), 12vw) }
+.hero .lead { font-size: 1.2rem; line-height: 1.5; margin-block: 1.25rem; max-width: 34rem }
+.status { display: inline-block; background: var(--deep); border-radius: .75rem; padding: .6rem .9rem; margin: 0 }
+.note { color-scheme: light; background: #fff; color: #14211f; border-radius: 1.25rem; box-shadow: 0 1.5rem 3rem #04302b80; padding: 1.25rem; border: 0; margin: 0; min-width: 0 }
+.note legend { float: inline-start; width: 100%; padding: 0; font-weight: 650; font-size: 1.1rem; line-height: 1.35 }
+.note svg { clear: both; display: block; width: 100%; height: auto; margin-block: .5rem }
+.note label { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; border: 1.5px solid #cfdedb; border-radius: .75rem; margin-top: .5rem; padding: .7rem .85rem; cursor: pointer }
+.note input { accent-color: #0b6e63; width: 1.1rem; height: 1.1rem; margin: .28rem 0 0 }
+.note label span { display: none; grid-column: 2; color: #4c5d5a }
+.note label:has(:checked) { border-color: #b3261e; background: #fdf1f0 }
+.note label.right:has(:checked) { border-color: #0b6e63; background: #eaf4f1 }
+.note label:has(:checked) span { display: block }
+.note label:has(:focus-visible) { outline: 3px solid #0b6e63; outline-offset: 2px }
+.ink { fill: none; stroke: #1f4fd8; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1 }
+.note:has(.right :checked) .ink { stroke-dashoffset: 0; transition: stroke-dashoffset .7s ease-out }
+.note:has(.right :checked) .ink + .ink { transition-delay: .6s; transition-duration: .35s }
+@media (prefers-reduced-motion: reduce) { .note .ink { transition: none !important } }
+.shows { display: grid; gap: 4.5rem; align-items: center; padding-block: 3.5rem }
+.phones { display: flex; justify-content: center; gap: 1rem }
+.phones img { width: 47%; max-width: 17rem; height: auto; border-radius: 1.9rem; border: .4rem solid #14211f; background: #14211f }
+.phones img + img { margin-top: 2.5rem; margin-bottom: -2.5rem }
+.points { display: grid; gap: 1.6rem }
+.points p { color: var(--muted); margin: 0 }
+.more { background: var(--soft) }
+.more a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.6rem; font-size: 1.2rem; font-weight: 650; text-decoration: none }
+.more a::after { content: "\2192" }
+.more a:hover { text-decoration: underline }
+.title { padding-block: 1.5rem 2.5rem }
+.title h1 { font-size: min(clamp(1.7rem, 1.2rem + 2.4vw, 3rem), 11vw) }
+.title > *, .text > * { max-width: 44rem; margin-inline: auto }
+.updated { margin-block: .8rem 0 }
+.text { padding-block: 2.25rem 3.5rem }
+.text .lead { font-size: 1.2rem; line-height: 1.5; margin-bottom: 2rem }
+.text h2 { margin-top: 2.25rem }
+.text .status { display: block; background: var(--soft); margin-top: 1.5rem }
+.end { padding-block: 1.25rem 2rem }
+.end p { color: var(--muted); margin: .5rem 0 0 }
+@media (min-width: 52rem) {
+  .hero { grid-template-columns: 1.1fr .9fr; align-items: center; padding-block: 3rem 5rem; gap: 3.5rem }
+  .note { padding: 1.6rem }
+  .shows { grid-template-columns: 1.05fr .95fr; gap: 4rem; padding-block: 5rem }
+}
 </style>
 </head>
 <body>
-<header><nav aria-label="Tapleaf">
-<a href="https://www.tunahandilercan.com.tr/tapleaf/">Tapleaf</a>
+<div class="top">
+<header class="wrap bar">
+<a class="brand" href="https://www.tunahandilercan.com.tr/tapleaf/"><img src="/tapleaf/icon.svg" alt="">Tapleaf</a>
+<nav aria-label="Tapleaf">
 <a href="https://www.tunahandilercan.com.tr/tapleaf/guide/">Guide</a>
 <a href="https://www.tunahandilercan.com.tr/tapleaf/support/" aria-current="page">Support</a>
 <a href="https://www.tunahandilercan.com.tr/tapleaf/privacy/">Privacy</a>
-</nav></header>
+</nav>
+</header>
+</div>
 <main>
+<div class="top"><div class="wrap title">
 <h1>Tapleaf Support</h1>
-<p>Short answers to common questions. If yours isn’t here, write to <a href="mailto:support@tunahandilercan.com.tr">support@tunahandilercan.com.tr</a>.</p>
+</div></div>
+<div class="wrap text">
+<p class="lead">Short answers to common questions. If yours isn’t here, write to <a href="mailto:support@tunahandilercan.com.tr">support@tunahandilercan.com.tr</a>.</p>
 <h2>How do I open a note from WhatsApp or another app?</h2>
 <p>Open the file there, tap the share button and choose Tapleaf. The note is added to your notes.</p>
 <p>If the file is in the Files app, tap “Open Note” in Tapleaf and choose it. On iPad you can also drag the file into your notes.</p>
@@ -76,11 +131,16 @@ footer { border-top: 1px solid var(--line); margin-top: 2rem }
 <p>Only from a backup file you made earlier with “Back Up Notes”. Deleting a note also deletes its handwriting and answers, so the app asks first.</p>
 <h2>How do I report a problem?</h2>
 <p>In the app, open “Privacy &amp; Feedback” and tap “Send Feedback”, or write to <a href="mailto:support@tunahandilercan.com.tr">support@tunahandilercan.com.tr</a>. Tell us what you did and what you saw. Please send a note file only if it contains nothing private.</p>
+
+</div>
 </main>
-<footer><nav aria-label="Language">
+<footer class="wrap end">
+<nav aria-label="Language">
 <a href="https://www.tunahandilercan.com.tr/tapleaf/support/" lang="en" hreflang="en" aria-current="page">English</a>
 <a href="https://www.tunahandilercan.com.tr/tapleaf/tr/support/" lang="tr" hreflang="tr">Türkçe</a>
 <a href="https://www.tunahandilercan.com.tr/tapleaf/de/support/" lang="de" hreflang="de">Deutsch</a>
-</nav></footer>
+</nav>
+<p>© 2026 Tapleaf · <a href="mailto:support@tunahandilercan.com.tr">support@tunahandilercan.com.tr</a></p>
+</footer>
 </body>
 </html>
