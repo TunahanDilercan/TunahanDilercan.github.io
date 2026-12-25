@@ -42,7 +42,7 @@ function setup(fetchImpl, options = {}) {
             if (options.blockStorage) throw Error('Blocked');
             attributes['session:' + key] = value;
         } },
-        FormData: FormDataMock, AbortController, URL,
+        FormData: FormDataMock, AbortController, URL, crypto, atob, TextEncoder, TextDecoder, Uint8Array,
         setTimeout(fn) { const id = timers.size + 1; timers.set(id, fn); return id; },
         clearTimeout(id) { timers.delete(id); },
         fetch: (...args) => { requests.push(args); return fetchImpl(...args); }
@@ -57,7 +57,7 @@ for (const success of [true]) {
         const app = setup(async () => ({ ok: true, json: async () => ({ success }) }));
         await app.send();
         assert.deepEqual(app.navigations, ['/thank-you/']);
-        assert.equal(app.requests.length, 1);
+        assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
         assert.equal(app.requests[0][0], 'https://api.web3forms.com/submit');
         assert.equal(app.requests[0][1].body.get('replyto'), 'visitor@example.com');
         assert.equal(app.requests[0][1].body.get('source_url'), 'https://www.tunahandilercan.com.tr/');
@@ -76,7 +76,7 @@ for (const success of [false, 'false', 'true', undefined]) {
         assert.deepEqual(app.navigations, []);
         assert.match(app.status.textContent, /Activation required/);
         assert.equal(app.fields.message.value, 'Hello there');
-        assert.equal(app.requests.length, 1);
+        assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
         assert.equal(app.submit.disabled, false);
     });
 }
@@ -93,7 +93,7 @@ for (const kind of ['network', 'invalid JSON', 'HTTP error']) {
         await app.send();
         assert.deepEqual(app.navigations, []);
         assert.equal(app.fields.message.value, 'Hello there');
-        assert.equal(app.requests.length, 1);
+        assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
         assert.equal(app.submit.disabled, false);
         assert.equal(app.attributes['aria-busy'], undefined);
         assert.equal(app.timers.size, 0);
@@ -102,11 +102,11 @@ for (const kind of ['network', 'invalid JSON', 'HTTP error']) {
 
 test('double click sends one request', async () => {
     let finish;
-    const app = setup(() => new Promise(resolve => { finish = resolve; }));
+    const app = setup(url => url.startsWith('/') ? Promise.resolve({ ok: false }) : new Promise(resolve => { finish = resolve; }));
     const sending = app.send();
     assert.equal(app.submit.disabled, true);
     await app.send();
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
     finish({ ok: true, json: async () => ({ success: true }) });
     await sending;
 });
@@ -119,7 +119,7 @@ test('timeout restores the form without a second send', async () => {
     [...app.timers.values()][0]();
     await sending;
     assert.equal(app.submit.disabled, false);
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
     assert.deepEqual(app.navigations, []);
 });
 
@@ -162,7 +162,7 @@ test('rejected CAPTCHA keeps the text and asks for a new token', async () => {
     assert.equal(app.fields.message.value, 'Hello there');
     assert.match(app.status.textContent, /Captcha validation failed/);
     await app.send();
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
 });
 
 test('a CAPTCHA reset error cannot turn an accepted send into a duplicate', async () => {
@@ -170,25 +170,50 @@ test('a CAPTCHA reset error cannot turn an accepted send into a duplicate', asyn
     app.context.window.hcaptcha = { reset() { throw Error('Widget unloaded'); } };
     await app.send();
     assert.deepEqual(app.navigations, ['/thank-you/']);
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
 });
 
-test('the existing personal greeting rule opens the special thank-you after acceptance', async () => {
-    const app = setup(async () => ({ ok: true, json: async () => ({ success: true }) }));
-    // Synthetic address matching the public legacy hash; no real person's address.
-    app.fields.email.value = 'XXXXXXXX@example.invalid';
+/* A page locked like the real one, for an invented address and with few rounds. */
+async function lockedPage(address, html) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(address), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 1000 },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(html));
+    const text = value => Buffer.from(value).toString('base64');
+    return { rounds: 1000, salt: text(salt), iv: text(iv), data: text(data) };
+}
+
+function setupWithPage(locked, options) {
+    return setup(async url => ({ ok: true, json: async () => url.startsWith('/special') ? locked : { success: true } }), options);
+}
+
+test('the one address opens the personal page after acceptance', async () => {
+    const app = setupWithPage(await lockedPage('someone@example.invalid', '<p>ş ♥</p>'));
+    app.fields.email.value = ' Someone@Example.invalid ';
     await app.send();
     assert.deepEqual(app.navigations, ['/special-thank-you/']);
-    assert.equal(app.attributes['session:specialAccess'], 'true');
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.attributes['session:personalPage'], '<p>ş ♥</p>');
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
 });
 
-test('blocked browser storage falls back to the normal thank-you without another send', async () => {
-    const app = setup(async () => ({ ok: true, json: async () => ({ success: true }) }), { blockStorage: true });
-    app.fields.email.value = 'xxxxxxxx@example.invalid';
+test('any other address gets the normal thank-you and no trace of a page', async () => {
+    const app = setupWithPage(await lockedPage('someone@example.invalid', 'page'));
     await app.send();
     assert.deepEqual(app.navigations, ['/thank-you/']);
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.attributes['session:personalPage'], undefined);
+});
+
+test('blocked storage or a missing page falls back to the normal thank-you without another send', async () => {
+    const locked = await lockedPage('someone@example.invalid', 'page');
+    const missing = setup(async url => url.startsWith('/special')
+        ? { ok: false } : { ok: true, json: async () => ({ success: true }) });
+    for (const app of [setupWithPage(locked, { blockStorage: true }), missing]) {
+        app.fields.email.value = 'someone@example.invalid';
+        await app.send();
+        assert.deepEqual(app.navigations, ['/thank-you/']);
+        assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
+    }
 });
 
 test('invisible CAPTCHA obtains a token on submit and then sends once', async () => {
@@ -224,5 +249,5 @@ test('repeated clicks while a challenge is open do not open more challenges', as
     assert.equal(app.requests.length, 0);
     resolve({ response: 'new-token' });
     await pending;
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.filter(([url]) => url.startsWith('https:')).length, 1);
 });

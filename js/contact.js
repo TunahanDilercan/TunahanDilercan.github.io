@@ -17,13 +17,34 @@
         status.textContent = text;
     }
 
-    // This selects a personal animation; it is not authentication.
-    function personalGreeting(address) {
-        let hash = 0;
-        for (const character of address.trim().toLowerCase()) {
-            hash = ((hash << 5) - hash + character.charCodeAt(0)) | 0;
+    function bytes(text) {
+        return Uint8Array.from(atob(text), character => character.charCodeAt(0));
+    }
+
+    /* One address has a personal page. The site holds it only as an encrypted file, and the
+       address itself is the key: neither can be read here or in the repository. For every
+       other address nothing opens, and the normal page follows. */
+    async function openPersonalPage(address) {
+        const stop = new AbortController();
+        const timeout = setTimeout(function () { stop.abort(); }, 8000);
+        try {
+            const response = await fetch('/special-thank-you/message.json', { signal: stop.signal });
+            if (!response.ok) return false;
+            const locked = await response.json();
+            const base = await crypto.subtle.importKey('raw',
+                new TextEncoder().encode(address.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+            const key = await crypto.subtle.deriveKey(
+                { name: 'PBKDF2', hash: 'SHA-256', salt: bytes(locked.salt), iterations: locked.rounds },
+                base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            const page = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: bytes(locked.iv) }, key, bytes(locked.data));
+            sessionStorage.setItem('personalPage', new TextDecoder().decode(page));
+            return true;
+        } catch (_) {
+            return false; // Another address, no connection, or storage is blocked.
+        } finally {
+            clearTimeout(timeout);
         }
-        return Math.abs(hash).toString(16).substring(0, 8) === '00000000';
     }
 
     mailto.addEventListener('click', function () {
@@ -97,14 +118,10 @@
                 return;
             }
 
-            let destination = '/thank-you/';
-            if (personalGreeting(email.value)) {
-                try {
-                    sessionStorage.setItem('specialAccess', 'true');
-                    destination = '/special-thank-you/';
-                } catch (_) { /* A blocked storage setting must not cause another send. */ }
-            }
+            // The message has arrived: from here on nothing may ask the visitor to send it again.
+            clearTimeout(timeout);
             showStatus('Your message was accepted. Thank you!');
+            const destination = await openPersonalPage(email.value) ? '/special-thank-you/' : '/thank-you/';
             window.location.assign(destination);
         } catch (_) {
             showStatus('We could not confirm delivery. Your text is still here. ' +

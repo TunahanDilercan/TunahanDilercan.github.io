@@ -104,25 +104,35 @@ test('contact form uses Web3Forms with a configured public ID and CAPTCHA policy
     assert.doesNotMatch(html, /formsubmit\.co|_captcha|_honey|_replyto/);
 });
 
-for (const page of ['special-thank-you', 'special-thank-you-new']) {
-    const html = fs.readFileSync(path.join(root, page, 'index.html'), 'utf8');
-    const guard = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-        .find(match => match[1].includes("sessionStorage.getItem('specialAccess')"))[1];
-    test(page + ' opens with the greeting session and consumes it', () => {
-        let removed = false;
-        const location = { href: '/' + page + '/' };
-        vm.runInNewContext(guard, { window: { location }, sessionStorage: {
-            getItem: () => 'true', removeItem: key => { assert.equal(key, 'specialAccess'); removed = true; }
-        } });
-        assert.equal(location.href, '/' + page + '/');
-        assert.equal(removed, true);
+const shell = fs.readFileSync(path.join(root, 'special-thank-you/index.html'), 'utf8');
+function openShell(stored) {
+    const seen = { written: '', removed: [], replaced: [] };
+    vm.runInNewContext(shell.match(/<script>([\s\S]*?)<\/script>/)[1], {
+        window: { location: { replace: url => seen.replaced.push(url) } },
+        document: { open() {}, write: text => { seen.written += text; }, close() {} },
+        sessionStorage: { getItem: () => stored, removeItem: key => seen.removed.push(key) }
     });
-    test(page + ' redirects direct visits without a greeting session', () => {
-        const location = { href: '/' + page + '/' };
-        vm.runInNewContext(guard, { window: { location }, sessionStorage: { getItem: () => null } });
-        assert.equal(location.href, '/');
-    });
+    return seen;
 }
+
+test('the personal page shows what the contact form opened, once', () => {
+    assert.deepEqual(openShell('<p>hello</p>'), { written: '<p>hello</p>', removed: ['personalPage'], replaced: [] });
+});
+
+test('a direct visit to the personal page goes home and shows nothing', () => {
+    assert.deepEqual(openShell(null), { written: '', removed: ['personalPage'], replaced: ['/'] });
+});
+
+test('the repository holds the personal page only as an encrypted file', () => {
+    const files = fs.readdirSync(path.join(root, 'special-thank-you')).sort();
+    assert.deepEqual(files, ['index.html', 'message.json']);
+    const locked = JSON.parse(fs.readFileSync(path.join(root, 'special-thank-you/message.json'), 'utf8'));
+    assert.deepEqual(Object.keys(locked).sort(), ['data', 'iv', 'rounds', 'salt']);
+    assert.ok(locked.rounds >= 600000);
+    for (const old of ['special-thank-you-new', 'special-thank-you-new.html', 'images/icons/heart.png']) {
+        assert.equal(fs.existsSync(path.join(root, old)), false, old);
+    }
+});
 
 test('the normal thank-you returns home after its ten-second countdown', () => {
     const html = fs.readFileSync(path.join(root, 'thank-you/index.html'), 'utf8');
