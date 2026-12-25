@@ -49,6 +49,7 @@ test('every local HTML asset and page link exists', () => {
         const html = fs.readFileSync(path.join(root, file), 'utf8');
         for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
             const value = match[1].split(/[?#]/)[0];
+            if (value.includes('${')) continue; // written by a script at run time
             if (!value || /^(?:[a-z]+:|\/\/)/i.test(value)) continue;
             const resolved = value.startsWith('/') ? path.join(root, value) : path.resolve(root, path.dirname(file), value);
             if (!fs.existsSync(resolved)) missing.push(file + ': ' + value);
