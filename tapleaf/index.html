@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tapleaf – interactive HTML notes for iPhone and iPad</title>
+<meta name="description" content="Open the interactive HTML notes and quizzes your AI chat made on iPhone and iPad. Tap an answer, write on the page with Apple Pencil, share it. No account.">
+<link rel="icon" href="/tapleaf/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.tunahandilercan.com.tr/tapleaf/">
+<link rel="alternate" hreflang="en" href="https://www.tunahandilercan.com.tr/tapleaf/">
+<link rel="alternate" hreflang="tr" href="https://www.tunahandilercan.com.tr/tapleaf/tr/">
+<link rel="alternate" hreflang="de" href="https://www.tunahandilercan.com.tr/tapleaf/de/">
+<link rel="alternate" hreflang="x-default" href="https://www.tunahandilercan.com.tr/tapleaf/">
+<style>
+:root { color-scheme: light dark; --fg: #1c1c1e; --muted: #5c5c61; --bg: #fff; --line: #d1d1d6; --accent: #0b6e63; --bad: #b3261e }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #f2f2f7; --muted: #aeaeb2; --bg: #000; --line: #38383a; --accent: #4cc2b3; --bad: #ff8a80 }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.55 system-ui, sans-serif }
+header, main, footer { max-width: 42rem; margin-inline: auto; padding: 1rem 1.25rem }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
+nav a { display: inline-block; padding-block: .6rem }
+a { color: var(--accent) }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+[aria-current] { font-weight: 600; color: var(--fg); text-decoration: none }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: .5rem 0 }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 .4rem }
+p { margin: 0 0 .75rem; overflow-wrap: anywhere }
+.updated { color: var(--muted) }
+.icon { width: 5rem; height: 5rem; display: block; margin-block: 1rem }
+fieldset { border: 1px solid var(--line); border-radius: 14px; margin: 1.5rem 0; padding: 1rem }
+legend { font-weight: 600; padding-inline: .4rem }
+fieldset label { display: block; border: 1.5px solid var(--line); border-radius: 10px; margin-block: .5rem; padding: .65rem .8rem; cursor: pointer }
+fieldset label span { display: none; margin-top: .25rem }
+label:has(:checked) { border-color: var(--bad) }
+label.right:has(:checked) { border-color: var(--accent) }
+label:has(:checked) span { display: block }
+label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px }
+.status { border-inline-start: 4px solid var(--accent); padding-inline-start: .8rem; margin-top: 2rem }
+footer { border-top: 1px solid var(--line); margin-top: 2rem }
+</style>
+</head>
+<body>
+<header><nav aria-label="Tapleaf">
+<a href="https://www.tunahandilercan.com.tr/tapleaf/" aria-current="page">Tapleaf</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/support/">Support</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/privacy/">Privacy</a>
+</nav></header>
+<main>
+<img class="icon" src="/tapleaf/icon.svg" alt="">
+<h1>Study notes that answer back</h1>
+<p>Did your AI chat make a study guide or a quiz as an HTML page? Tapleaf opens it on your iPhone and iPad. Tap, solve, then write on it by hand.</p>
+<fieldset>
+<legend>Try it: which part of a plant cell makes sugar from light?</legend>
+<label><input type="radio" name="answer"> Nucleus <span>Not this one. The nucleus holds the cell’s DNA.</span></label>
+<label class="right"><input type="radio" name="answer"> Chloroplast <span>Right! Photosynthesis happens in the chloroplast.</span></label>
+<label><input type="radio" name="answer"> Cell wall <span>Not this one. The wall gives the cell its shape.</span></label>
+</fieldset>
+<h2>Tap and solve</h2>
+<p>Quizzes, flip cards and charts work right in the note, also without the internet.</p>
+<h2>Write on it</h2>
+<p>Circle a diagram or add your own words with Apple Pencil or your finger. Writing is free, and your original file never changes.</p>
+<h2>Share it</h2>
+<p>Send a friend the original note, or a PDF with your handwriting.</p>
+<h2>Private</h2>
+<p>No account, no ads, no tracking. Your notes stay on your device.</p>
+<p class="status">Tapleaf isn’t on the App Store yet. It is being tested now.</p>
+</main>
+<footer><nav aria-label="Language">
+<a href="https://www.tunahandilercan.com.tr/tapleaf/" lang="en" hreflang="en" aria-current="page">English</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/tr/" lang="tr" hreflang="tr">Türkçe</a>
+<a href="https://www.tunahandilercan.com.tr/tapleaf/de/" lang="de" hreflang="de">Deutsch</a>
+</nav></footer>
+</body>
+</html>
