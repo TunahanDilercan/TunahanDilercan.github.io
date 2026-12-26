@@ -1,0 +1,17 @@
+{
+ "applinks": {
+  "details": [
+   {
+    "appIDs": [
+     "S6P5TSLF6V.com.hanova.htmlaiviewer"
+    ],
+    "components": [
+     {
+      "/": "/tapleaf/n/*",
+      "comment": "Shared notes"
+     }
+    ]
+   }
+  ]
+ }
+}
